@@ -9,7 +9,7 @@ Security updates are issued for the latest published release of each independent
 | ui-craft CLI | 1.x | yes |
 | ui-craft-mcp | 0.9.x | yes |
 | ui-craft-detect | 0.13.x | yes |
-| ui-craft Claude / Cursor plugin | 1.x | yes |
+| ui-craft Claude / Grok Build plugin | 1.x | yes |
 | Earlier minor or patch lines | older | no |
 
 Older releases do not receive backported security fixes. Upgrade to the latest published version of the affected component.

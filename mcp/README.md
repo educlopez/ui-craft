@@ -27,7 +27,7 @@ Copy `.mcp.json.example` from the repo root to `.mcp.json` in your project:
 }
 ```
 
-Claude Desktop, Cursor, and other MCP clients read `.mcp.json` automatically.
+Claude Desktop, Grok Build, and other MCP clients read `.mcp.json` automatically.
 
 ## Tools
 

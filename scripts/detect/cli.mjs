@@ -119,7 +119,7 @@ function printHelp() {
       `  ui-craft-detect [path] [flags]              # scan a directory\n` +
       `  ui-craft-detect <https://url> [flags]       # scan a live page (puppeteer-rendered when installed, static fetch otherwise)\n` +
       `  ui-craft-detect ci install|config|upgrade   # manage the generated CI workflow\n` +
-      `  ui-craft-detect hooks install|uninstall|status  # agent edit-time hooks (Claude Code, Cursor)\n` +
+      `  ui-craft-detect hooks install|uninstall|status  # agent edit-time hooks (Claude Code, Grok Build)\n` +
       `  ui-craft-detect init-hook [options]         # install pre-commit hooks or CI (deprecated; still supported — see \`ci install\`)\n\n` +
       `Scan flags:\n` +
       `  --json                     machine-readable output\n` +

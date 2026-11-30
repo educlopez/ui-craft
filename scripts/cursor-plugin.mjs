@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Cursor plugin helpers for this repository.
+ * Grok Build plugin helpers for this repository.
  *
- * Validates `.cursor-plugin/plugin.json` against the documented Cursor Plugin
+ * Validates `.cursor-plugin/plugin.json` against the documented Grok Build plugin
  * manifest schema (https://cursor.com/docs/reference/plugins and
  * https://cursor.com/schemas/cursor-plugin/plugin.json) and discovers the
- * components that schema says Cursor will load.
+ * components that schema says Grok Build will load.
  *
  * Usage:
  *   node scripts/cursor-plugin.mjs validate [pluginRoot]
@@ -81,7 +81,7 @@ function mcpServersShape(value) {
 }
 
 /**
- * Validate a Cursor plugin manifest against the documented schema.
+ * Validate a Grok Build plugin manifest against the documented schema.
  * Returns an array of human-readable failures (empty = valid).
  */
 export function validateCursorPluginManifest(manifest) {
@@ -364,7 +364,7 @@ function main() {
 
   if (discovery.failures.length === 0) {
     process.stdout.write(
-      `cursor-plugin: ${discovery.manifest.name} matches the documented Cursor plugin schema\n`,
+      `cursor-plugin: ${discovery.manifest.name} matches the documented Grok Build plugin schema\n`,
     )
     return
   }

@@ -92,7 +92,7 @@ func remedyHint(err error) string {
 	case strings.Contains(msg, "rolled back"):
 		return "All changes were rolled back — your files are unchanged."
 	case strings.Contains(msg, "no harness"):
-		return "Install a supported AI coding harness (Claude Code, Cursor, Codex, Gemini, OpenCode) and re-run."
+		return "Install a supported AI coding harness (Claude Code, Grok Build, Codex, Gemini, OpenCode) and re-run."
 	default:
 		return "All changes have been rolled back. Re-run `ui-craft install` to try again."
 	}

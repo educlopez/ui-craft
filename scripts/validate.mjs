@@ -2,7 +2,7 @@
 /**
  * Repo validator. Checks:
  *   - .claude-plugin/plugin.json and marketplace.json parse as JSON.
- *   - .cursor-plugin/plugin.json matches the documented Cursor plugin schema.
+ *   - .cursor-plugin/plugin.json matches the documented Grok Build plugin schema.
  *   - Every path listed under plugin.json.skills exists.
  *   - plugin.json.commands paths exist.
  *   - Every skills/<slug>/SKILL.md has YAML frontmatter with `name` + `description`.
