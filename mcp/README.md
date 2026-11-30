@@ -27,7 +27,7 @@ Copy `.mcp.json.example` from the repo root to `.mcp.json` in your project:
 }
 ```
 
-Claude Desktop and other MCP clients that support it read project-root `.mcp.json` automatically. The Grok Build Agents Window reads project configuration from `.cursor/mcp.json` (see [Model context protocol](https://docs.grok.com/build/agents-window/mcp)).
+Claude Code and other clients that support it read project-root `.mcp.json`. The Grok Build Agents Window reads project configuration from `.cursor/mcp.json` (see [Model context protocol](https://docs.grok.com/build/agents-window/mcp)).
 
 ## Tools
 
