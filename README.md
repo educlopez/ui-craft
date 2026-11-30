@@ -158,7 +158,7 @@ git clone https://github.com/educlopez/ui-craft.git ~/.cursor/plugins/local/ui-c
 
 The plugin is the repo itself (`.cursor-plugin/plugin.json`). It registers the `ui-craft` skill and its variants, the slash commands, the `design-reviewer` and `a11y-auditor` agents, the `.mdc` rules, the `ui-craft-mcp` quality-gate server, and a `preToolUse` hook that runs `ui-craft-detect` before every file write.
 
-Open **Customize** and confirm those components loaded. On Teams and Enterprise, local plugin imports must be allowed under Dashboard → Settings → Security & Identity → Marketplace and Plugins.
+Open Customize in the sidebar and confirm those components loaded. On Teams and Enterprise, configure Marketplace Access and plugin installation modes under Dashboard > Plugins & MCPs.
 
 ### Agent Skills — alternative (skill + commands only, any harness)
 

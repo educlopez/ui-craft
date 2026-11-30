@@ -83,6 +83,6 @@ trade: a duplicate investigator is recoverable, a silently dropped run is not.
 | Actions → Friction log → Run workflow    | Manual sweep (`dry_run`, `force`).      |
 
 Create the `friction` label (color `#D4A017`) if it does not exist. Add a
-repository secret `CURSOR_API_KEY` (Grok Build Dashboard → API Keys) so the daily
+repository secret `CURSOR_API_KEY` ([cursor.com/dashboard](https://cursor.com/dashboard)) so the daily
 job can spawn an investigator. Without that secret the Action still scans and
 exits successfully.
