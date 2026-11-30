@@ -103,7 +103,7 @@ scoop install educlopez/ui-craft
 
 </details>
 
-`ui-craft install` detects Claude Code / Grok Build / Codex / Gemini / OpenCode, walks you through à-la-carte component selection (interactive TUI or `--yes` for CI), and writes each chosen component into that harness's native config. All writes are idempotent, backed up before they happen, and rolled back automatically on any failure.
+`ui-craft install` detects Claude Code / Grok Build (when `~/.cursor/` exists) / Codex / Gemini / OpenCode, walks you through à-la-carte component selection (interactive TUI or `--yes` for CI), and writes each chosen component into that harness's native config. All writes are idempotent, backed up before they happen, and rolled back automatically on any failure.
 
 **What rides which install?**
 
@@ -158,7 +158,7 @@ git clone https://github.com/educlopez/ui-craft.git ~/.cursor/plugins/local/ui-c
 
 The plugin is the repo itself (`.cursor-plugin/plugin.json`). It registers the `ui-craft` skill and its variants, the slash commands, the `design-reviewer` and `a11y-auditor` agents, the `.mdc` rules, the `ui-craft-mcp` quality-gate server, and a `preToolUse` hook that runs `ui-craft-detect` before every file write.
 
-Open Customize in the sidebar and confirm those components loaded. On Teams and Enterprise, configure Marketplace Access and plugin installation modes under Dashboard > Plugins & MCPs.
+Open Customize in the sidebar and confirm those components loaded. On Enterprise, admins control this with Allow local plugin imports under Dashboard -> Settings -> Marketplace and plugins. The setting is off by default on Enterprise.
 
 ### Agent Skills — alternative (skill + commands only, any harness)
 
