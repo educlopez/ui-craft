@@ -23,8 +23,17 @@ test("runtime edits do not authorize or change the Claude skills-only edition", 
   assert.ok(!channels.includes("claude-directory-skills"))
 })
 
-test("hooks and agents never route into instruction-only or OpenAI packages", () => {
-  assert.deepEqual(ids(["hooks/cursor.json", "agents/design-reviewer.md"]), ["claude-code", "cursor-marketplace", "community-directory"])
+test("hooks and rules never route into instruction-only or OpenAI packages", () => {
+  assert.deepEqual(ids(["hooks/cursor.json", "rules/ui-craft.mdc"]), ["claude-code", "cursor-marketplace", "community-directory"])
+})
+
+test("agents are bundled by OpenAI but not by the Claude skills-only builder", () => {
+  assert.deepEqual(ids(["agents/design-reviewer.md"]), ["claude-code", "cursor-marketplace", "community-directory", "openai"])
+})
+
+test("fold class source data affects the generated Claude reference, unlike other fold runtime code", () => {
+  assert.ok(ids(["scripts/fold/classes.mjs"]).includes("claude-directory-skills"))
+  assert.ok(!ids(["scripts/fold/geometry.mjs"]).includes("claude-directory-skills"))
 })
 
 test("channel-specific manifests and builders remain separate", () => {

@@ -55,8 +55,12 @@ actual generated package diff before deciding that a channel is unaffected.
   therefore require a package release even when tool code did not change.
 - MCP/runtime/dependency changes require a new npm/runtime build and refreshed
   bundled ZIPs, not an update to the instruction-only Claude candidacy.
-- Hooks/agents/rules affect only editions that include those components. Never
-  put them into the Claude skills-only or OpenAI public package by accident.
+- Hooks/rules affect the full Claude and Cursor editions, not the OpenAI public
+  package. Both OpenAI builders do copy `agents/`, so agent edits affect OpenAI
+  too. The Claude skills-only edition excludes all three component classes.
+- `scripts/fold/classes.mjs` is executable source, but the Claude skills-only
+  builder converts its composition data into a Markdown reference. Changes to
+  that file also require checking regeneration of the instruction-only edition.
 - A docs-only internal policy edit does not by itself require a new application.
   README, privacy, license and icon edits can change distributed listing/package
   assets and must be considered separately.
