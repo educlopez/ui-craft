@@ -3,7 +3,10 @@ name: mcp-test
 on:
   push:
     paths:
+      - '.github/workflows/mcp-test.yml'
       - 'mcp/**'
+      - 'experiments/skills-mcp/package.json'
+      - 'experiments/skills-mcp/pnpm-lock.yaml'
       # Fix 11: check-anti-slop depends on scripts/detect.mjs — changes there must trigger MCP CI
       - 'scripts/detect.mjs'
       - 'scripts/detect/**'
@@ -17,7 +20,10 @@ on:
       - 'scripts/eval-build.test.mjs'
   pull_request:
     paths:
+      - '.github/workflows/mcp-test.yml'
       - 'mcp/**'
+      - 'experiments/skills-mcp/package.json'
+      - 'experiments/skills-mcp/pnpm-lock.yaml'
       - 'scripts/detect.mjs'
       - 'scripts/detect/**'
       - 'scripts/detect.test.mjs'
@@ -42,9 +48,13 @@ jobs:
         with:
           node-version: '20'
       - name: Install MCP dependencies
-        run: cd mcp && npm install
+        run: npm ci --prefix mcp --ignore-scripts
+      - name: Audit MCP dependencies including development tools
+        run: npm audit --prefix mcp --include=dev --audit-level=moderate
       - name: Install pinned SDK v2 build toolchain
         run: pnpm --dir experiments/skills-mcp install --frozen-lockfile --ignore-scripts
+      - name: Audit SDK v2 dependencies including development tools
+        run: pnpm --dir experiments/skills-mcp audit --audit-level=moderate
       - name: Run MCP tests
         run: cd mcp && npm test
       - name: Build + smoke the published bundle

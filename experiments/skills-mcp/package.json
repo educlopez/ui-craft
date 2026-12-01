@@ -22,6 +22,6 @@
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
     "esbuild": "0.28.2",
-    "yaml": "2.8.1"
+    "yaml": "2.8.3"
   }
 }
