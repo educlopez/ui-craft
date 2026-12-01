@@ -1,7 +1,9 @@
 # Marketplace submissions
 
-Checked against official documentation on 2026-11-16. A local validation result
-does not establish directory approval or successful installation.
+The initial-submission notes below were checked on 2026-11-16 and retain
+historical observations, not live portal status. For subsequent releases, use
+[Marketplace update policy](marketplace-updates.md), checked on 2026-12-01.
+A local validation result does not establish approval or successful installation.
 
 ## Claude
 

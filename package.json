@@ -42,6 +42,7 @@
     "check:release-assets": "node scripts/check-release-assets.mjs",
     "check:versions": "node scripts/check-versions-md.mjs",
     "detect": "node scripts/detect.mjs",
+    "release:plan": "node scripts/marketplace-release-plan.mjs",
     "eval:build": "node scripts/eval-build.mjs",
     "sync": "node scripts/sync-mirrors.mjs",
     "test:evals": "node --test scripts/eval-build.test.mjs",

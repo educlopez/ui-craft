@@ -26,6 +26,7 @@ test("canonical verify gate covers every distribution surface", () => {
     "contracts",
     "validate",
     "openai-package",
+    "marketplace-plan",
     "claude-directory-package",
     "mirrors",
     "detector",
