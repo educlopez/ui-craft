@@ -33,10 +33,10 @@ ui-craft/
 ├── examples/
 ├── evals/
 ├── .claude-plugin/
-├── .cursor-plugin/                 # Cursor plugin manifest (points at skills/, commands/, agents/, rules/)
+├── .cursor-plugin/                 # Grok Build plugin manifest (points at skills/, commands/, agents/, rules/)
 ├── .cursor/environment.json        # Cloud Agent bootstrap (installs Go 1.23+)
-├── hooks/                          # Cursor plugin hooks (preToolUse → ui-craft-detect)
-├── rules/                          # Cursor plugin .mdc rules (pointers to skills/, not copies)
+├── hooks/                          # Grok Build plugin hooks (preToolUse → ui-craft-detect)
+├── rules/                          # Grok Build plugin .mdc rules (pointers to skills/, not copies)
 ├── .github/workflows/
 ├── .githooks/pre-commit
 ├── RELEASE_CHECKLIST.md            # Manual steps CI cannot cover (e.g. Gatekeeper on Apple Silicon)
@@ -149,7 +149,7 @@ Commands live in `commands/*.md`. Each needs YAML frontmatter with `description`
 
 After adding a command, also materialize it in harness-specific layouts:
 - **Claude / OpenCode:** `cli/assets/<harness>/commands/<name>.md`
-- **Cursor / Codex / Gemini / Agents:** flat peer skill at `cli/assets/<harness>/skills/<name>/SKILL.md` (and the matching repo-root mirror)
+- **Grok Build / Codex / Gemini / Agents:** flat peer skill at `cli/assets/<harness>/skills/<name>/SKILL.md` (and the matching repo-root mirror)
 
 ### CLI changes (`cli/`)
 

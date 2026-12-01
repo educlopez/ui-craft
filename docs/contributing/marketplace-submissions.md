@@ -46,7 +46,7 @@ does not establish directory approval or successful installation.
 - Run `claude plugin validate .` and the portal's Validate step before submission.
 - The omitted manifest version is deliberate: the existing distribution contract
   tracks commits instead of freezing installations on an unchanged version.
-- `hooks/hooks.json` uses Claude's PostToolUse format; Cursor's separate hook
+- `hooks/hooks.json` uses Claude's PostToolUse format; Grok Build's separate hook
   lives in `hooks/cursor.json`.
 - Local `.DS_Store` files are ignored by Git and must not enter an uploaded archive.
 - The portal rejects `.npmrc` values beginning with `@` or containing wildcards.
@@ -58,7 +58,7 @@ does not establish directory approval or successful installation.
 
 Guide: <https://claude.com/docs/directory/publish>.
 
-## Cursor
+## Grok Build
 
 - Publisher application submitted on 2026-11-16. The portal displayed
   "Thanks for applying" and "We've received your submission". Marketplace

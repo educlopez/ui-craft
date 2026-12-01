@@ -553,7 +553,7 @@ func TestMarkdownAgents_sameBodyAsClaude(t *testing.T) {
 		return strings.TrimLeft(parts[1], "\n")
 	}
 	notes := map[string]string{
-		"cursor":   "relative to your Cursor config: `~/.cursor/`",
+		"cursor":   "relative to your Grok Build config: `~/.cursor/`",
 		"gemini":   "relative to your Gemini CLI config: `~/.gemini/`",
 		"opencode": "relative to your OpenCode config: `~/.config/opencode/`",
 	}

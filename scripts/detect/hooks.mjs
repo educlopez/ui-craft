@@ -1,4 +1,4 @@
-// Agent edit-time hooks: writes/removes Claude Code and Cursor hook
+// Agent edit-time hooks: writes/removes Claude Code and Grok Build hook
 // manifests, and the hook-run implementation those manifests invoke after
 // each agent file edit. Split out of the former monolithic
 // scripts/detect.mjs — no behavior change.
@@ -18,9 +18,9 @@ import { fileExists } from "./ci.mjs";
 //   Claude Code — .claude/settings.json → hooks.PostToolUse
 //     matcher "Edit|Write|MultiEdit"; the event JSON arrives on stdin; exit
 //     code 2 feeds stderr back to the model as actionable feedback.
-//   Cursor — .cursor/hooks.json → hooks.afterFileEdit (schema version 1)
-//     informational hook; findings appear in Cursor's Hooks output channel.
-//   Cursor plugin — hooks/hooks.json → hooks.preToolUse matcher Write
+//   Grok Build — .cursor/hooks.json → hooks.afterFileEdit (schema version 1)
+//     informational hook; findings appear in Grok Build's Hooks output channel.
+//   Grok Build plugin — hooks/hooks.json → hooks.preToolUse matcher Write
 //     same runner; when the event is preToolUse it prints Cursor hook JSON.
 //
 // Both manifests invoke `hook-run`, which parses the event JSON, scans only
@@ -47,10 +47,10 @@ function printHooksHelp() {
       `  --dry-run                    print resulting manifests without writing\n\n` +
       `Manifests:\n` +
       `  Claude Code  ${CLAUDE_SETTINGS_PATH}  (hooks.PostToolUse, matcher Edit|Write|MultiEdit)\n` +
-      `  Cursor       ${CURSOR_HOOKS_PATH}     (hooks.afterFileEdit, schema version 1)\n\n` +
+      `  Grok Build   ${CURSOR_HOOKS_PATH}     (hooks.afterFileEdit, schema version 1)\n\n` +
       `The hook runs \`hook-run\`: it reads the event JSON from stdin, scans only the\n` +
       `edited file, and exits 2 with a findings summary when critical/major findings\n` +
-      `exist. Claude Code feeds that summary back to the model; Cursor logs it in the\n` +
+      `exist. Claude Code feeds that summary back to the model; Grok Build logs it in the\n` +
       `Hooks output channel. Existing manifest entries are always preserved.\n`,
   );
 }
@@ -264,7 +264,7 @@ function replyPreToolUse(permission, extra = {}) {
 
 /**
  * Hook runner — the command the installed manifests execute after each agent
- * file edit, and the Cursor plugin `preToolUse` hook before every Write.
+ * file edit, and the Grok Build plugin `preToolUse` hook before every Write.
  * Reads the harness event JSON from stdin (Claude Code PostToolUse puts the
  * path at .tool_input.file_path; Cursor afterFileEdit at .file_path; Cursor
  * preToolUse at .tool_input.path / .tool_input.file_path, with optional

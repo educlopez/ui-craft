@@ -90,7 +90,7 @@ For each listed issue, choose exactly one outcome:
    already fixed, close as invalid, ship the recommended fix, or a different
    approach. Do not open a speculative PR.
 4. **Fix** — implement on a fresh branch, push, and open or update the pull
-   request with whatever this harness gives you: Cursor Cloud's
+   request with whatever this harness gives you: Grok Build Cloud's
    **ManagePullRequest**, `gh pr create`, or the equivalent. Then wait for CI.
    Low and medium risk may squash-merge after green checks. High risk stays
    ready-for-review. Comment the PR on the issue. Close the issue when the PR

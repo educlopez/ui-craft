@@ -1,6 +1,6 @@
 # ui-craft CLI
 
-A static Go binary that installs and configures the [UI Craft](https://ui-craft.smoothui.dev) design system into any AI agent harness — Claude Code, Cursor, Codex, Gemini, or OpenCode.
+A static Go binary that installs and configures the [UI Craft](https://ui-craft.smoothui.dev) design system into any AI agent harness — Claude Code, Grok Build, Codex, Gemini, or OpenCode.
 
 ## What it does
 
@@ -73,7 +73,7 @@ Global installs (`ui-craft install`) write to each harness's home-derived config
 |---|---|---|---|---|---|
 | Claude Code | `$CLAUDE_CONFIG_DIR`, else `~/.claude` | `skills/<id>/` | `agents/*.md` | `commands/*.md` | `mcpServers` in `~/.claude.json` (`$CLAUDE_CONFIG_DIR/.claude.json` when set); project: `.mcp.json` |
 | Codex | `$CODEX_HOME`, else `~/.codex` | `skills/<id>/` | `agents/*.toml` (read-only agent roles) | as skills | `[mcp_servers.ui-craft]` in `config.toml` |
-| Cursor | `~/.cursor` | `skills/<id>/` | `agents/*.md` | as skills | `mcpServers` in `mcp.json` |
+| Grok Build | `~/.cursor` | `skills/<id>/` | `agents/*.md` | as skills | `mcpServers` in `mcp.json` |
 | Gemini CLI | `$GEMINI_CLI_HOME/.gemini`, else `~/.gemini` | `skills/<id>/` | `agents/*.md` | as skills | `mcpServers` in `settings.json` |
 | OpenCode | `$OPENCODE_CONFIG_DIR`, else `$XDG_CONFIG_HOME/opencode`, else `~/.config/opencode` (Windows too) | `skills/<id>/` | `agents/*.md` | `commands/*.md` | `mcp` in `opencode.json` (or an existing `opencode.jsonc`) |
 

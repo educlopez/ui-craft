@@ -34,7 +34,7 @@ var rootCmd = &cobra.Command{
 	Use:   "ui-craft",
 	Short: "ui-craft installs and manages ui-craft components into your AI coding harness",
 	Long: `ui-craft is a static installer that detects your AI coding harness (Claude Code,
-Cursor, Codex, Gemini, OpenCode) and writes ui-craft components — skill+commands,
+Grok Build, Codex, Gemini, OpenCode) and writes ui-craft components — skill+commands,
 MCP gates, review agents, and design-memory — into the harness's native config format.`,
 	SilenceUsage: true,
 	Args:         cobra.NoArgs,

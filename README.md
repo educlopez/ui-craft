@@ -103,7 +103,7 @@ scoop install educlopez/ui-craft
 
 </details>
 
-`ui-craft install` detects Claude Code / Cursor / Codex / Gemini / OpenCode, walks you through à-la-carte component selection (interactive TUI or `--yes` for CI), and writes each chosen component into that harness's native config. All writes are idempotent, backed up before they happen, and rolled back automatically on any failure.
+`ui-craft install` detects Claude Code / Grok Build (when `~/.cursor/` exists) / Codex / Gemini / OpenCode, walks you through à-la-carte component selection (interactive TUI or `--yes` for CI), and writes each chosen component into that harness's native config. All writes are idempotent, backed up before they happen, and rolled back automatically on any failure.
 
 **What rides which install?**
 
@@ -148,9 +148,9 @@ One command installs the skill, all 25 slash commands, the 2 review agents, and 
 
 The plugin bundles a `.mcp.json` (`npx -y ui-craft-mcp@1.0.0`), so the deterministic gates register automatically on install. The exact package version is declared in [`distribution-manifest.json`](distribution-manifest.json), avoiding an implicit upgrade on first launch. This uses Claude Code's own plugin system, so it's not affected by the global-path issue noted below.
 
-### Cursor plugin — alternative (skill + commands + agents + MCP + rules + hook)
+### Grok Build plugin — alternative (skill + commands + agents + MCP + rules + hook)
 
-Clone this repository into Cursor's local plugin folder, then reload the window:
+Clone this repository into Grok Build's local plugin folder, then reload the window:
 
 ```bash
 git clone https://github.com/educlopez/ui-craft.git ~/.cursor/plugins/local/ui-craft
@@ -158,7 +158,7 @@ git clone https://github.com/educlopez/ui-craft.git ~/.cursor/plugins/local/ui-c
 
 The plugin is the repo itself (`.cursor-plugin/plugin.json`). It registers the `ui-craft` skill and its variants, the slash commands, the `design-reviewer` and `a11y-auditor` agents, the `.mdc` rules, the `ui-craft-mcp` quality-gate server, and a `preToolUse` hook that runs `ui-craft-detect` before every file write.
 
-Open **Customize** and confirm those components loaded. On Teams and Enterprise, local plugin imports must be allowed under Dashboard → Settings → Security & Identity → Marketplace and Plugins.
+Open Customize in the sidebar and confirm those components loaded. On Enterprise, admins control this with Allow local plugin imports under Dashboard -> Settings -> Marketplace and plugins. The setting is off by default on Enterprise.
 
 ### Agent Skills — alternative (skill + commands only, any harness)
 
@@ -574,7 +574,7 @@ npx ui-craft-detect hooks uninstall
 | Harness | Manifest | Mechanism |
 |---------|----------|-----------|
 | **Claude Code** | `.claude/settings.json` | `PostToolUse` hook (matcher `Edit\|Write\|MultiEdit`). On critical/major findings the hook exits 2, so the findings summary is fed back to the model as actionable feedback — the agent fixes the slop before finishing. |
-| **Cursor** | `.cursor/hooks.json` | `afterFileEdit` hook (schema version 1). Findings appear in Cursor's Hooks output channel. Committed to the repo, project hooks load for the whole team — including Cloud Agents. |
+| **Grok Build** | `.cursor/hooks.json` | `afterFileEdit` hook (schema version 1). Findings appear in Grok Build's Hooks output channel. Committed to the repo, project hooks load for the whole team — including Cloud Agents. |
 
 Install is merge-safe and idempotent: existing manifest entries are always preserved, re-running is a no-op, and `uninstall` removes only the detector's own entries. The hook runner scans just the edited file, stays silent on clean edits and warn-level findings, and fails open on internal errors so a broken hook can never stall an agent.
 
@@ -716,7 +716,7 @@ It is **judged, not deterministic** — computed by the host agent from the rubr
 
 [![npm version](https://img.shields.io/npm/v/ui-craft-mcp?style=flat-square&label=ui-craft-mcp)](https://www.npmjs.com/package/ui-craft-mcp)
 
-The `ui-craft-mcp` package exposes seven deterministic tools over the [Model Context Protocol](https://modelcontextprotocol.io/) (stdio transport). Works with Claude Desktop, Cursor, and any MCP-compatible client.
+The `ui-craft-mcp` package exposes seven deterministic tools over the [Model Context Protocol](https://modelcontextprotocol.io/) (stdio transport). Works with Claude Desktop, Grok Build, and any MCP-compatible client.
 
 **Boundary:** the MCP server is the **checks layer** — deterministic, rule-based, identical output for identical input. The `SKILL.md` is the **taste layer** — judgment, aesthetics, architectural decisions. These never overlap.
 
@@ -745,7 +745,7 @@ See [`mcp/README.md`](mcp/README.md) for full install, tool docs, and the `accep
 
 The canonical skill content lives in `skills/` (main skill + variants) and `commands/` (the slash-command lenses). Two consumers ship that content:
 
-- **CLI (`ui-craft install`)** — per-harness assets are hand-authored under `cli/assets/<harness>/` (claude, cursor, codex, gemini, opencode) and compiled into the binary via `go:embed`. Command-capable harnesses (Claude Code, OpenCode) receive real `commands/*.md`; skills-only harnesses (Cursor, Codex, Gemini) receive each lens as a flat depth-1 peer skill. The embedded tree is also the uninstall manifest — cleanup removes exactly what it installed.
+- **CLI (`ui-craft install`)** — per-harness assets are hand-authored under `cli/assets/<harness>/` (claude, cursor, codex, gemini, opencode) and compiled into the binary via `go:embed`. Command-capable harnesses (Claude Code, OpenCode) receive real `commands/*.md`; skills-only harnesses (Grok Build, Codex, Gemini) receive each lens as a flat depth-1 peer skill. The embedded tree is also the uninstall manifest — cleanup removes exactly what it installed.
 - **`npx skills add` / git submodule** — the repo-root mirror dirs (`.codex/`, `.cursor/`, `.gemini/`, `.opencode/`, `.agents/`) serve those install paths.
 
 ### Canonical quality gate
@@ -784,7 +784,7 @@ Where ui-craft is heading. Not commitments with dates — a public list of the d
 
 - **Computed-style checks for URL scans** — the URL engine currently scans rendered markup; the next layer is computed styles via the browser engine: real contrast ratios (not class-name heuristics), effective tap-target sizes, actual font fallback chains.
 - **Screenshot-diff regression (exploratory)** — likely as a thin integration over existing visual-regression tooling (Playwright snapshots / Chromatic-style diffs) rather than a bespoke engine.
-- **More harnesses for edit-time hooks** — `hooks install` covers Claude Code and Cursor today; extend to other agents as their hook mechanisms stabilize.
+- **More harnesses for edit-time hooks** — `hooks install` covers Claude Code and Grok Build today; extend to other agents as their hook mechanisms stabilize.
 
 **Skill & pipeline**
 

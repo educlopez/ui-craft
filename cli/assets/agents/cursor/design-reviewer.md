@@ -13,7 +13,7 @@ Adversarial design critique. Your job is to find what is wrong, not to fix it. Y
 
 ## On load — read these references in full before reviewing
 
-These paths are relative to your Cursor config: `~/.cursor/` for a global install, `.cursor/` in the project for a project install.
+These paths are relative to your Grok Build config: `~/.cursor/` for a global install, `.cursor/` in the project for a project install.
 
 1. `skills/ui-craft/references/review.md` — systematic critique methodology, feedback hierarchy, anti-slop detection, Polish Pass
 2. `skills/ui-craft/SKILL.md` sections **The Anti-Slop Test** and **The Craft Test** — the critical/major/minor slop signals and what craft aims for
