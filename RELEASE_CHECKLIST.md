@@ -43,6 +43,33 @@ two classes of skill-release bug (broken links/manifests and mirror drift):
       This is the only gate that exercises what the skill actually *produces* —
       the scripts above cannot.
 
+## 1c. Channel propagation — every distribution release
+
+Follow [Marketplace updates](docs/contributing/marketplace-updates.md), not a
+blanket resubmission. These checks do not authorize any external publication.
+
+- [ ] Run `nr release:plan --base <previous-release-commit> --head HEAD` for
+      the complete release range; add `--working-tree` during preparation.
+- [ ] Inspect each affected package diff and assign each channel an action or
+      a justified no-op. Bump declared versions for changed packages; leave the
+      full Claude Code plugin's intentional commit-based versioning intact.
+- [ ] If the Claude skills-only output needs regeneration, obtain authorization,
+      regenerate from canonical sources and bump its builder's manifest version.
+      Do not replace its candidacy with the full plugin.
+- [ ] Publish changed npm packages only after authorization; verify npm before
+      Registry metadata, public pins, CLI release, or dependent plugin updates.
+      The dispatch-only npm workflow already chains MCP Registry publication.
+- [ ] Prepare a new complete OpenAI ZIP if bundled skills, local MCP/runtime,
+      metadata or assets changed. Use the existing plugin, respect an active
+      review, and do not assume hosted-MCP auto-scanning applies to our ZIP.
+- [ ] Check the Claude tracked ref, scan result and publish setting; push
+      detection is not approval. A rejected submission needs explicit resubmit.
+- [ ] Verify Cursor/Grok Build ingestion rather than assuming a sync cadence;
+      update the existing community listing's copied components if stale.
+- [ ] Record source commit, version, artifact hash, channel action, evidence URL,
+      observed status/date and unresolved blocker in the release handoff. Only
+      mark live after checking the actual published version.
+
 ## 2. Manual — NOT CI-automatable
 
 > [!warning]

@@ -76,6 +76,12 @@ export const SUITES = Object.freeze([
     args: ["scripts/package_openai_plugin_test.py"],
   },
   {
+    id: "marketplace-plan",
+    label: "Read-only marketplace release planner regression tests",
+    command: "node",
+    args: ["--test", "scripts/marketplace-release-plan.test.mjs"],
+  },
+  {
     // references/coverage.md is generated from mcp/src/coverage-data.mjs. It is the
     // fallback for installs without the MCP server, so a stale copy fails only for
     // the users with the least tooling — exactly the failure nobody reports. Checked
