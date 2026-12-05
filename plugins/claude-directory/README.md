@@ -13,6 +13,10 @@ source and screenshots can be supplied instead. No UI Craft hosted backend or
 account is required. Project writes require an available, authorized file tool;
 without one, return proposed artifacts as text rather than claiming to save them.
 
+This edition keeps all 29 skills and uses self-contained, compact references for
+the largest topics to fit the directory's aggregate text limit. Extended examples
+remain in the full plugin; no remote fetch is required to use this edition.
+
 Start with /ui-craft-skills:start. Namespacing depends on the Claude surface. For the
 full separately installed Claude Code plugin, see the documentation; installing
 this edition does not install, configure or launch that plugin or its tools.
