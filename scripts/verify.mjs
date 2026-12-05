@@ -82,6 +82,12 @@ export const SUITES = Object.freeze([
     args: ["--test", "scripts/marketplace-release-plan.test.mjs"],
   },
   {
+    id: "gemini-package",
+    label: "Isolated Gemini extension package regression tests",
+    command: "node",
+    args: ["--test", "scripts/package-gemini-extension.test.mjs"],
+  },
+  {
     // references/coverage.md is generated from mcp/src/coverage-data.mjs. It is the
     // fallback for installs without the MCP server, so a stale copy fails only for
     // the users with the least tooling — exactly the failure nobody reports. Checked

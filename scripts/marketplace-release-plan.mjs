@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url"
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url))
 const FULL = ["claude-code", "cursor-marketplace", "community-directory"]
-const RUNTIME = ["npm-mcp", "mcp-registry", ...FULL, "openai"]
+const RUNTIME = ["npm-mcp", "mcp-registry", ...FULL, "openai", "gemini-extension"]
 const SKILLS = [...RUNTIME, "claude-directory-skills"]
 
 export const CHANNELS = Object.freeze({
@@ -20,6 +20,7 @@ export const CHANNELS = Object.freeze({
   "mcp-registry": "After npm, publish matching unique Registry metadata via the existing MCP release workflow; verify the public descriptor.",
   "npm-detector": "Publish a new detector version only with authorization; verify npm independently of the MCP release.",
   cli: "Review embedded assets and exact MCP pins; release the CLI separately after its dependencies exist.",
+  "gemini-extension": "Rebuild the isolated Gemini package; bump its manifest for changed releases. Verify npm before shipping its pin. Publishing a dedicated distribution repository and gallery topic requires authorization; do not install the multi-client repository root.",
 })
 
 // Deliberately conservative. This does not replace inspecting package contents.
@@ -37,6 +38,7 @@ const RULES = [
   [/^\.codex-plugin\//, ["openai"]],
   [/^(plugins\/claude-directory\/|scripts\/claude-directory\/|scripts\/package-claude-directory\.py$)/, ["claude-directory-skills"]],
   [/^scripts\/package-openai-plugin\.py$/, ["openai"]],
+  [/^(plugins\/gemini\/|scripts\/package-gemini-extension\.mjs$)/, ["gemini-extension"]],
   [/^(assets\/|README\.md$|PRIVACY\.md$|LICENSE$)/, SKILLS],
   [/^(\.mcp\.json$|distribution-manifest(?:\.schema)?\.json$)/, [...RUNTIME, "cli"]],
   [/^cli\//, ["cli"]],

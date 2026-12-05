@@ -1,0 +1,12 @@
+{
+  "name": "ui-craft",
+  "version": "1.0.0",
+  "description": "29 UI design skills and local MCP tools for layout, typography, accessibility, motion, and anti-slop review.",
+  "mcpServers": {
+    "ui-craft": {
+      "command": "npx",
+      "args": ["-y", "ui-craft-mcp@1.0.0"],
+      "env": { "UI_CRAFT_MCP_SKILLS": "0" }
+    }
+  }
+}

@@ -17,6 +17,9 @@ an installed user's update are separate events.
 | Official MCP Registry | Versioned metadata, not our runtime or an auto-release service. Each publication needs a unique version. | After npm is visible, publish the matching descriptor. Our dispatch-only `npm-release.yml` already does this for MCP in a dependent job; retry Registry alone if npm already succeeded. |
 | Cursor / Grok Build official marketplace | Repository submission and review are documented. A guaranteed post-approval ingestion cadence was not established by the sources checked. | Bump the declared Cursor version for changed content. Verify the publisher portal's supported update flow and indexed commit; do not invent an API or promise push-to-live. |
 | Community directory, formerly cursor.directory | Its edit form stores components separately. The public repo has a daily sync of the *official marketplace catalog*; that is not evidence that every GitHub-submitted listing follows main. | Compare the existing listing with the release. Edit/re-import only if needed and supported. Install-payload edits can trigger a security rescan and hide the listing until it passes. Retain the uploaded PNG if it avoids the SVG inversion. |
+| Gemini CLI extension gallery (prepared, not published) | Public GitHub extension repository with a root manifest and `gemini-cli-extension` topic; gallery crawls daily and validates. Git-backed installs still need an update. | Build `nr package:gemini`, inspect its contents, verify its npm pin, then publish the isolated distribution repository only with authorization. Never install this multi-client source repository as an extension: Gemini would discover incompatible root hooks/agents. See `additional-marketplace-submissions.md`. |
+| Skills.sh | Automatic discovery/ranking from CLI installation telemetry, not an editorial submission. Existing page can retain historical skills. | Verify the public page and security reports; do not generate fake installs or assume its catalog is a current source inventory. |
+| Glama | Open-source GitHub submission, ownership and quality checks. A local stdio server is not the remote-HTTP Registry auto-import flow. | Use the personal GitHub owner account and existing identity if one appears. Verify the actual indexed version after submission; no unnecessary `glama.json` for a personal repo. |
 
 OpenAI's daily automatic MCP scans concern a **hosted remote server after
 publication**. UI Craft currently ships a local stdio server with its ZIP:
@@ -30,6 +33,12 @@ the actual setting. If a manifest declares a version, raise it for each changed
 release. Do not withdraw/recreate an existing submission to force an update.
 
 ## Change-impact rule
+
+The Gemini builder is additive and local-only. Its checked-in source manifest
+is under `plugins/gemini/`; generated `dist/` output is not a publication.
+It copies the 29 existing Gemini skill mirrors, with portable per-skill reference
+copies, the shared exact-version MCP launcher, license, privacy notice and icon.
+It intentionally excludes hooks, agents, policy overrides and personal settings.
 
 Run the local, read-only planner over the **entire release range**, not merely
 the last commit:
