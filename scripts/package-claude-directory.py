@@ -203,9 +203,8 @@ def entries():
             dest = 'skills/ui-craft/references/manual-review-lenses.md'
         result[dest] = text.encode()
     manifest = {
-        'name': 'ui-craft-skills', 'version': '1.0.2',
+        'name': 'ui-craft-skills', 'version': '1.0.3',
         'displayName': 'UI Craft Skills',
-        'icon': './.claude-plugin/icon.png',
         'privacyPolicyUrl': 'https://github.com/educlopez/ui-craft/blob/main/plugins/claude-directory/PRIVACY.md',
         'termsOfServiceUrl': 'https://github.com/educlopez/ui-craft/blob/main/plugins/claude-directory/LICENSE',
         'description': '29 design-engineering skills for interfaces, accessibility, tokens, motion and manual quality reviews. Instruction-only edition; no local MCP or hooks.',
@@ -216,12 +215,12 @@ def entries():
         'skills': [f'./skills/{Path(n).parent.name}' for n in sorted(result) if n.endswith('/SKILL.md')],
     }
     result['.claude-plugin/plugin.json'] = (json.dumps(manifest, indent=2) + '\n').encode()
-    result['.claude-plugin/icon.png'] = (ROOT / 'scripts/claude-directory/icon.png').read_bytes()
     result['README.md'] = README.encode()
     result['LICENSE'] = (ROOT / 'LICENSE').read_bytes()
     result['PRIVACY.md'] = '''# Privacy — UI Craft skills edition
 
-This package consists of instructions and references, plus its icon and license.
+This package consists of text instructions, references and license only.
+The directory listing icon is uploaded separately; no images or fonts are bundled.
 It has no scripts, automatic hooks, network client, MCP server, telemetry or
 UI Craft backend. The host agent processes supplied content under its own
 privacy policy. Optional tools already configured by the user have their own
@@ -253,33 +252,28 @@ Project artifacts remain where the user authorizes the host to write them.
 
 def validate(files):
     manifest = json.loads(files['.claude-plugin/plugin.json'])
-    if set(manifest) != {'name', 'version', 'displayName', 'icon', 'privacyPolicyUrl', 'termsOfServiceUrl', 'description', 'author', 'homepage', 'repository', 'license', 'keywords', 'skills'}:
+    if set(manifest) != {'name', 'version', 'displayName', 'privacyPolicyUrl', 'termsOfServiceUrl', 'description', 'author', 'homepage', 'repository', 'license', 'keywords', 'skills'}:
         raise ValueError('Unexpected manifest capabilities or fields')
     skill_dirs = sorted(f'./{str(Path(n).parent)}' for n in files if n.endswith('/SKILL.md'))
     if sorted(manifest['skills']) != skill_dirs:
         raise ValueError('Manifest skill paths do not match packaged skills')
     if len(files) > 512:
         raise ValueError('Directory file limit exceeded')
-    non_image_bytes = sum(len(data) for name, data in files.items()
-                          if name != '.claude-plugin/icon.png')
+    non_image_bytes = sum(map(len, files.values()))
     if non_image_bytes > MAX_NON_IMAGE_BYTES:
         raise ValueError(f'Directory aggregate non-image limit exceeded: {non_image_bytes} > {MAX_NON_IMAGE_BYTES} bytes')
     identities = set()
     for name, data in files.items():
         if Path(name).name.casefold() in {'claude.md', 'claude.local.md', 'agents.md'}:
             raise ValueError(f'Restricted instruction filename: {name}')
-        if not (name in {'README.md', 'LICENSE', 'PRIVACY.md', '.claude-plugin/plugin.json', '.claude-plugin/icon.png'} or name.startswith(('skills/', 'examples/')) and name.endswith('.md')):
+        if not (name in {'README.md', 'LICENSE', 'PRIVACY.md', '.claude-plugin/plugin.json'} or name.startswith(('skills/', 'examples/')) and name.endswith('.md')):
             raise ValueError(f'Disallowed package path: {name}')
         if name.startswith('/') or '..' in Path(name).parts or '\\' in name:
             raise ValueError(f'Unsafe path: {name}')
-        if name != '.claude-plugin/icon.png' and not (name.endswith(('.md', '.json')) or name == 'LICENSE'):
+        if not (name.endswith(('.md', '.json')) or name == 'LICENSE'):
             raise ValueError(f'Disallowed file: {name}')
         if len(data) > 256 * 1024:
             raise ValueError(f'File exceeds scanner limit: {name}')
-        if name.endswith('.png'):
-            if data[:8] != b'\x89PNG\r\n\x1a\n' or int.from_bytes(data[16:20], 'big') != 1024 or int.from_bytes(data[20:24], 'big') != 1024:
-                raise ValueError('Expected PNG icon')
-            continue
         text = data.decode('utf-8')
         if '\0' in text or text.startswith('#!'):
             raise ValueError(f'Executable or binary text: {name}')
@@ -304,8 +298,7 @@ def validate(files):
 
 def build(check=False):
     files = entries()
-    non_image_bytes = sum(len(data) for name, data in files.items()
-                          if name != '.claude-plugin/icon.png')
+    non_image_bytes = sum(map(len, files.values()))
     if non_image_bytes > RELEASE_NON_IMAGE_BUDGET:
         raise ValueError(f'Claude edition release budget exceeded: {non_image_bytes} > {RELEASE_NON_IMAGE_BUDGET} bytes')
     if check:

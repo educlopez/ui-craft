@@ -1,6 +1,7 @@
 # Privacy — UI Craft skills edition
 
-This package consists of instructions and references, plus its icon and license.
+This package consists of text instructions, references and license only.
+The directory listing icon is uploaded separately; no images or fonts are bundled.
 It has no scripts, automatic hooks, network client, MCP server, telemetry or
 UI Craft backend. The host agent processes supplied content under its own
 privacy policy. Optional tools already configured by the user have their own

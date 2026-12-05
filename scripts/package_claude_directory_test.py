@@ -44,14 +44,28 @@ class ClaudeDirectoryTests(unittest.TestCase):
             self.assertEqual(len([n for n in z.namelist() if n.endswith('/SKILL.md')]), 29)
             self.assertFalse(any(n.startswith(('agents/', 'hooks/', 'scripts/', '.claude/', '.codex/')) for n in z.namelist()))
             self.assertNotIn('.mcp.json', z.namelist())
-            self.assertIn('.claude-plugin/icon.png', z.namelist())
+            self.assertNotIn('.claude-plugin/icon.png', z.namelist())
             manifest = json.loads(z.read('.claude-plugin/plugin.json'))
-            self.assertEqual(manifest['version'], '1.0.2')
-            self.assertEqual(manifest['icon'], './.claude-plugin/icon.png')
-            self.assertIn(manifest['icon'].removeprefix('./'), z.namelist())
+            self.assertEqual(manifest['version'], '1.0.3')
+            self.assertNotIn('icon', manifest)
+            self.assertTrue(all(n.endswith(('.md', '.json')) or n == 'LICENSE' for n in z.namelist()))
             self.assertEqual(manifest['privacyPolicyUrl'], 'https://github.com/educlopez/ui-craft/blob/main/plugins/claude-directory/PRIVACY.md')
             self.assertEqual(manifest['termsOfServiceUrl'], 'https://github.com/educlopez/ui-craft/blob/main/plugins/claude-directory/LICENSE')
             self.assertTrue(all((x.external_attr >> 16) & 0o111 == 0 for x in z.infolist()))
+
+    def test_images_fonts_and_manifest_icon_are_rejected(self):
+        for name in ('.claude-plugin/icon.png', 'skills/ui-craft/icon.jpg',
+                     'skills/ui-craft/icon.svg', 'examples/font.woff2'):
+            files = self.module.entries()
+            files[name] = b'asset'
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'Disallowed package path'):
+                self.module.validate(files)
+        files = self.module.entries()
+        manifest = json.loads(files['.claude-plugin/plugin.json'])
+        manifest['icon'] = 'https://example.com/icon.png'
+        files['.claude-plugin/plugin.json'] = json.dumps(manifest).encode()
+        with self.assertRaisesRegex(ValueError, 'Unexpected manifest'):
+            self.module.validate(files)
 
     def test_complete_plugin_inputs_are_unchanged(self):
         paths = subprocess.check_output(['git', 'ls-files', '-z', 'skills', 'commands', 'agents', 'hooks', '.claude-plugin', '.cursor-plugin', '.codex-plugin', '.codex/skills', '.mcp.json', 'scripts/fold/classes.mjs'], cwd=ROOT).decode().split('\0')
@@ -108,10 +122,9 @@ class ClaudeDirectoryTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.module.validate(files)
 
-    def test_aggregate_limit_counts_bytes_and_excludes_only_the_icon(self):
+    def test_aggregate_limit_counts_every_text_byte(self):
         files = self.module.entries()
-        size = sum(len(data) for name, data in files.items()
-                   if name != '.claude-plugin/icon.png')
+        size = sum(map(len, files.values()))
         remaining = self.module.MAX_NON_IMAGE_BYTES - size
         self.assertGreater(remaining, 0)
         # Spread padding over existing regular files to stay below each file cap.
@@ -125,8 +138,7 @@ class ClaudeDirectoryTests(unittest.TestCase):
 
     def test_release_has_headroom_and_all_compact_references(self):
         files = self.module.entries()
-        size = sum(len(data) for name, data in files.items()
-                   if name != '.claude-plugin/icon.png')
+        size = sum(map(len, files.values()))
         self.assertLessEqual(size, self.module.RELEASE_NON_IMAGE_BUDGET)
         for name in self.module.COMPACT_REFERENCES:
             source = ROOT / 'scripts/claude-directory/references' / f'{name}.md'
@@ -169,7 +181,7 @@ class ClaudeDirectoryTests(unittest.TestCase):
     def test_untracked_personal_skills_never_enter_edition(self):
         fixture = Path(self.temp.name) / 'repo'
         tracked = subprocess.check_output(['git', 'ls-files', '-z', '.codex/skills', 'examples'], cwd=ROOT).decode().split('\0')
-        inputs = [n for n in tracked if n] + ['LICENSE', 'scripts/claude-directory/icon.png', 'scripts/fold/classes.mjs']
+        inputs = [n for n in tracked if n] + ['LICENSE', 'scripts/fold/classes.mjs']
         inputs += [f'scripts/claude-directory/references/{n}.md'
                    for n in self.module.COMPACT_REFERENCES]
         for name in inputs:
