@@ -46,6 +46,7 @@ class ClaudeDirectoryTests(unittest.TestCase):
             self.assertNotIn('.mcp.json', z.namelist())
             self.assertIn('.claude-plugin/icon.png', z.namelist())
             manifest = json.loads(z.read('.claude-plugin/plugin.json'))
+            self.assertEqual(manifest['version'], '1.0.2')
             self.assertEqual(manifest['icon'], './.claude-plugin/icon.png')
             self.assertIn(manifest['icon'].removeprefix('./'), z.namelist())
             self.assertEqual(manifest['privacyPolicyUrl'], 'https://github.com/educlopez/ui-craft/blob/main/plugins/claude-directory/PRIVACY.md')
@@ -107,6 +108,47 @@ class ClaudeDirectoryTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.module.validate(files)
 
+    def test_aggregate_limit_counts_bytes_and_excludes_only_the_icon(self):
+        files = self.module.entries()
+        size = sum(len(data) for name, data in files.items()
+                   if name != '.claude-plugin/icon.png')
+        remaining = self.module.MAX_NON_IMAGE_BYTES - size
+        self.assertGreater(remaining, 0)
+        # Spread padding over existing regular files to stay below each file cap.
+        half = remaining // 2
+        files['README.md'] += b' ' * half
+        files['PRIVACY.md'] += b' ' * (remaining - half)
+        self.module.validate(files)
+        files['README.md'] += 'é'.encode('utf-8')
+        with self.assertRaisesRegex(ValueError, 'aggregate non-image limit'):
+            self.module.validate(files)
+
+    def test_release_has_headroom_and_all_compact_references(self):
+        files = self.module.entries()
+        size = sum(len(data) for name, data in files.items()
+                   if name != '.claude-plugin/icon.png')
+        self.assertLessEqual(size, self.module.RELEASE_NON_IMAGE_BUDGET)
+        for name in self.module.COMPACT_REFERENCES:
+            source = ROOT / 'scripts/claude-directory/references' / f'{name}.md'
+            self.assertEqual(files[f'skills/ui-craft/references/{name}.md'], source.read_bytes())
+        self.module.RELEASE_NON_IMAGE_BUDGET = size - 1
+        with self.assertRaisesRegex(ValueError, 'release budget'):
+            self.quiet_build()
+
+    def test_restricted_instruction_names_are_rejected(self):
+        for name in ('CLAUDE.md', 'CLAUDE.local.md', 'AGENTS.md', 'agents.md', 'Claude.MD'):
+            files = self.module.entries()
+            files[f'skills/ui-craft/references/{name}'] = b'Instructions'
+            with self.assertRaisesRegex(ValueError, 'Restricted instruction filename'):
+                self.module.validate(files)
+
+    def test_manual_review_reference_avoids_reserved_agents_basename(self):
+        files = self.module.entries()
+        self.assertNotIn('skills/ui-craft/references/agents.md', files)
+        self.assertIn('skills/ui-craft/references/manual-review-lenses.md', files)
+        self.assertFalse(any('agents.md' in data.decode('utf-8')
+                             for name, data in files.items() if name.endswith('.md')))
+
     def test_unknown_output_and_symlink_are_not_overwritten(self):
         self.quiet_build()
         sentinel = self.module.OUTPUT / 'personal.md'
@@ -128,6 +170,8 @@ class ClaudeDirectoryTests(unittest.TestCase):
         fixture = Path(self.temp.name) / 'repo'
         tracked = subprocess.check_output(['git', 'ls-files', '-z', '.codex/skills', 'examples'], cwd=ROOT).decode().split('\0')
         inputs = [n for n in tracked if n] + ['LICENSE', 'scripts/claude-directory/icon.png', 'scripts/fold/classes.mjs']
+        inputs += [f'scripts/claude-directory/references/{n}.md'
+                   for n in self.module.COMPACT_REFERENCES]
         for name in inputs:
             dest = fixture / name
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -140,6 +184,19 @@ class ClaudeDirectoryTests(unittest.TestCase):
         self.module.ROOT = fixture
         files = self.module.entries()
         self.assertNotIn('skills/personal/SKILL.md', files)
+        compact = fixture / 'scripts/claude-directory/references/coverage.md'
+        compact.unlink()
+        compact.symlink_to(private)
+        with self.assertRaisesRegex(ValueError, 'regular compact reference'):
+            self.module.entries()
+        compact.unlink()
+        shutil.copyfile(ROOT / 'scripts/claude-directory/references/coverage.md', compact)
+        reference = fixture / '.codex/skills/ui-craft/references/coverage.md'
+        original = reference.read_bytes()
+        reference.write_bytes(original + b'\nNew canonical rule.\n')
+        with self.assertRaisesRegex(ValueError, 'Compact reference needs review'):
+            self.module.entries()
+        reference.write_bytes(original)
         canonical = fixture / '.codex/skills/craft/SKILL.md'
         canonical.unlink()
         canonical.symlink_to(private)

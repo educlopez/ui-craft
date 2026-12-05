@@ -1,6 +1,6 @@
 {
   "name": "ui-craft-skills",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "displayName": "UI Craft Skills",
   "icon": "./.claude-plugin/icon.png",
   "privacyPolicyUrl": "https://github.com/educlopez/ui-craft/blob/main/plugins/claude-directory/PRIVACY.md",

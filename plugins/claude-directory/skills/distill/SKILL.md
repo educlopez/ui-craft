@@ -3,16 +3,14 @@ name: distill
 description: "Reduction pass — cuts content, structure, visuals, and dead code that doesn't answer a user question or drive an action, respecting CRAFT_LEVEL. Use when the UI feels cluttered, has too many CTAs, walls of text, or decorative noise, or when the user says \"simplify this\" / \"it feels too busy\". Invoke when the user asks for distill on their UI, or mentions 'distill' alongside design / UI / frontend work."
 ---
 
-**Claude Directory skills edition.** This package provides instructions only:
-no bundled MCP server, command hook, executable helper, or review agent. Do not
-install or launch UI Craft tools on its behalf. Use the supplied references for
-manual reviews. Never invent detector results, a deterministic UICraftScore,
-seeded draws, or browser measurements. State what was actually inspected and
-mark unavailable checks as not verified. Use only capabilities already available
-and authorized in the current session; otherwise request source or screenshots.
-Write project files only with available, authorized tools; otherwise return the
-proposed content as text and do not claim it was saved.
-References named below live in the ui-craft skill's references/ directory.
+**Claude Directory skills edition: instructions only.** No MCP, hooks,
+executables or agents are bundled. Do not
+install or launch UI Craft tools. Review manually with supplied references;
+never invent detector results, UICraftScore, seeded draws or browser metrics.
+Use only available, authorized capabilities; otherwise ask for source/screenshots.
+Mark unmeasured checks not verified. Write only with authorized file tools;
+otherwise return proposed text without claiming it was saved.
+References live in the ui-craft skill's references/ directory.
 
 
 **Context:** this sub-skill is one lens of the broader `ui-craft` skill. If the `ui-craft` skill is also installed, read its SKILL.md first for Discovery + Anti-Slop + Craft Test, then apply the specific lens below.

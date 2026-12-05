@@ -4,16 +4,14 @@ description: "Use for UI design and implementation work to avoid generic AI-look
 argument-hint: "[action: build|animate|review|polish|audit] [target]"
 ---
 
-**Claude Directory skills edition.** This package provides instructions only:
-no bundled MCP server, command hook, executable helper, or review agent. Do not
-install or launch UI Craft tools on its behalf. Use the supplied references for
-manual reviews. Never invent detector results, a deterministic UICraftScore,
-seeded draws, or browser measurements. State what was actually inspected and
-mark unavailable checks as not verified. Use only capabilities already available
-and authorized in the current session; otherwise request source or screenshots.
-Write project files only with available, authorized tools; otherwise return the
-proposed content as text and do not claim it was saved.
-References named below live in the ui-craft skill's references/ directory.
+**Claude Directory skills edition: instructions only.** No MCP, hooks,
+executables or agents are bundled. Do not
+install or launch UI Craft tools. Review manually with supplied references;
+never invent detector results, UICraftScore, seeded draws or browser metrics.
+Use only available, authorized capabilities; otherwise ask for source/screenshots.
+Mark unmeasured checks not verified. Write only with authorized file tools;
+otherwise return proposed text without claiming it was saved.
+References live in the ui-craft skill's references/ directory.
 
 
 # UI Craft
@@ -402,4 +400,4 @@ Same references as before, same weight when their trigger fires. Only the claim 
 | [state-design.md](references/state-design.md) | State lattice — idle / loading / empty / error / partial / conflict / offline. Load for `/unhappy`. |
 | [coverage.md](references/coverage.md) | UX coverage — the parts 12 screen archetypes need to be complete (data table, settings, search, detail view, first-run, billing, pricing, docs, checkout, onboarding, destructive confirm, invite). The **completeness** axis, not distinction. Load for `/harden`, or when asked what a screen is missing. Read only the matching archetype and its reporting contract. |
 | [dataviz.md](references/dataviz.md) | Cleveland-McGill perceptual hierarchy, chart selection matrix, ColorBrewer/Okabe-Ito palettes, Tufte, direct labeling. Load when designing charts. |
-| [agents.md](references/agents.md) | Manual design and accessibility review lenses for this skills edition. |
+| [manual-review-lenses.md](references/manual-review-lenses.md) | Manual design and accessibility review lenses for this skills edition. |
