@@ -20,9 +20,14 @@ function markdownTree(source, target, packageRoot) {
     else if (entry.isFile() && entry.name.endsWith(".md")) {
       const local = path => relative(dirname(to), join(packageRoot, path)).replaceAll("\\", "/")
       // Paths occur in Markdown links and inline code, including copied refs.
-      const text = readFileSync(from, "utf8")
+      let text = readFileSync(from, "utf8")
         .replaceAll("../skills/ui-craft/references/", `${local("skills/ui-craft/references")}/`)
         .replace(/(?:\.\.\/)+examples\/animation-storyboard\.md/g, local("examples/animation-storyboard.md"))
+      // Duplicated base references must still point at the base skill, not
+      // at whichever command happens to own this reference copy.
+      if (/[\\/]ui-craft[\\/]references[\\/]/.test(from)) {
+        text = text.replaceAll("../SKILL.md", local("skills/ui-craft/SKILL.md"))
+      }
       writeFileSync(to, text)
     }
     else throw new Error(`Unexpected skill asset: ${from}`)

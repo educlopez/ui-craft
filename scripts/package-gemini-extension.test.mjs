@@ -31,6 +31,10 @@ test("isolated Gemini package exposes 29 native skills and shared pinned MCP, no
         "../skills/ui-craft/references/", "../ui-craft/references/",
       ).replace(/(?:\.\.\/)+examples\/animation-storyboard\.md/g, "../../examples/animation-storyboard.md"))
       assert.deepEqual(readFileSync(join(out, "skills", slug, "references/layout.md")), readFileSync(join(ROOT, ".gemini/skills/ui-craft/references/layout.md")))
+      const baseSkillPath = slug === "ui-craft" ? "../SKILL.md" : "../../ui-craft/SKILL.md"
+      for (const ref of ["spec.md", "state-design.md", "tokens.md"]) {
+        assert.ok(readFileSync(join(out, "skills", slug, "references", ref), "utf8").includes(`\`${baseSkillPath}\``), `${slug}/${ref}: must reference the base skill, not the command`)
+      }
     }
     const allowed = /^(skills\/[^/]+\/(?:SKILL\.md|references\/.+\.md)|examples\/animation-storyboard\.md|assets\/icon\.svg|gemini-extension\.json|README\.md|PRIVACY\.md|LICENSE)$/
     for (const path of files(out)) assert.match(path, allowed)
@@ -42,7 +46,7 @@ test("isolated Gemini package exposes 29 native skills and shared pinned MCP, no
         assert.ok(target.startsWith(`${out}/`), `${path}: link escapes package: ${href}`)
         assert.doesNotThrow(() => readFileSync(target), `${path}: missing ${href}`)
       }
-      for (const match of readFileSync(join(out, path), "utf8").matchAll(/`((?:\.\.\/)+(?:skills\/ui-craft\/references\/|ui-craft\/references\/|examples\/)[^`\s]+\.md)`/g)) {
+      for (const match of readFileSync(join(out, path), "utf8").matchAll(/`((?:\.\.\/)+[^`\s]+\.md)`/g)) {
         assert.doesNotThrow(() => readFileSync(resolve(dirname(join(out, path)), match[1])), `${path}: missing inline reference ${match[1]}`)
       }
     }
