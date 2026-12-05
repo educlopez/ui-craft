@@ -2,21 +2,29 @@
 
 // Build only. Never installs, edits user settings, or publishes a repository.
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
-import { dirname, join, resolve } from "node:path"
+import { dirname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import { isDeepStrictEqual } from "node:util"
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url))
 const json = path => JSON.parse(readFileSync(path, "utf8"))
 
-function markdownTree(source, target) {
+function markdownTree(source, target, packageRoot) {
   if (lstatSync(source).isSymbolicLink()) throw new Error(`Symlink not allowed: ${source}`)
   mkdirSync(target, { recursive: true })
   for (const entry of readdirSync(source, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     const from = join(source, entry.name)
     const to = join(target, entry.name)
     if (entry.isSymbolicLink()) throw new Error(`Symlink not allowed: ${from}`)
-    if (entry.isDirectory()) markdownTree(from, to)
-    else if (entry.isFile() && entry.name.endsWith(".md")) copyFileSync(from, to)
+    if (entry.isDirectory()) markdownTree(from, to, packageRoot)
+    else if (entry.isFile() && entry.name.endsWith(".md")) {
+      const local = path => relative(dirname(to), join(packageRoot, path)).replaceAll("\\", "/")
+      // Paths occur in Markdown links and inline code, including copied refs.
+      const text = readFileSync(from, "utf8")
+        .replaceAll("../skills/ui-craft/references/", `${local("skills/ui-craft/references")}/`)
+        .replace(/(?:\.\.\/)+examples\/animation-storyboard\.md/g, local("examples/animation-storyboard.md"))
+      writeFileSync(to, text)
+    }
     else throw new Error(`Unexpected skill asset: ${from}`)
   }
 }
@@ -25,7 +33,7 @@ export function buildGeminiExtension({ root = ROOT, out } = {}) {
   const manifest = json(join(root, "plugins/gemini/gemini-extension.json"))
   const contract = json(join(root, "distribution-manifest.json"))
   const mcp = json(join(root, ".mcp.json"))
-  if (JSON.stringify(manifest.mcpServers) !== JSON.stringify(mcp.mcpServers)) {
+  if (!isDeepStrictEqual(manifest.mcpServers, mcp.mcpServers)) {
     throw new Error("Gemini MCP configuration differs from the shared launcher")
   }
   if (!manifest.mcpServers["ui-craft"].args.includes(`ui-craft-mcp@${contract.components.mcp.version}`)) {
@@ -52,17 +60,11 @@ export function buildGeminiExtension({ root = ROOT, out } = {}) {
   writeFileSync(join(target, "gemini-extension.json"), `${JSON.stringify(manifest, null, 2)}\n`)
   for (const slug of slugs) {
     const dest = join(target, "skills", slug)
-    markdownTree(join(source, slug), dest)
-    const skillPath = join(dest, "SKILL.md")
-    // Canonical commands can link from commands/ to skills/. In an extension
-    // every command is already a sibling skill; adapt links only in the output.
-    writeFileSync(skillPath, readFileSync(skillPath, "utf8").replaceAll(
-      "](../skills/ui-craft/references/", "](../ui-craft/references/",
-    ))
+    markdownTree(join(source, slug), dest, target)
     // Each skill can be activated independently. Duplicate references instead of
     // relying on symlinks or the user's existing ~/.gemini installation.
     if (slug !== "ui-craft" && !existsSync(join(dest, "references"))) {
-      markdownTree(join(source, "ui-craft/references"), join(dest, "references"))
+      markdownTree(join(source, "ui-craft/references"), join(dest, "references"), target)
     }
   }
   copyFileSync(join(root, "LICENSE"), join(target, "LICENSE"))

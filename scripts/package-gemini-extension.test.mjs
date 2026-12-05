@@ -28,8 +28,8 @@ test("isolated Gemini package exposes 29 native skills and shared pinned MCP, no
     assert.equal(slugs.length, 29)
     for (const slug of slugs) {
       assert.equal(readFileSync(join(out, "skills", slug, "SKILL.md"), "utf8"), readFileSync(join(ROOT, ".gemini/skills", slug, "SKILL.md"), "utf8").replaceAll(
-        "](../skills/ui-craft/references/", "](../ui-craft/references/",
-      ))
+        "../skills/ui-craft/references/", "../ui-craft/references/",
+      ).replace(/(?:\.\.\/)+examples\/animation-storyboard\.md/g, "../../examples/animation-storyboard.md"))
       assert.deepEqual(readFileSync(join(out, "skills", slug, "references/layout.md")), readFileSync(join(ROOT, ".gemini/skills/ui-craft/references/layout.md")))
     }
     const allowed = /^(skills\/[^/]+\/(?:SKILL\.md|references\/.+\.md)|examples\/animation-storyboard\.md|assets\/icon\.svg|gemini-extension\.json|README\.md|PRIVACY\.md|LICENSE)$/
@@ -42,8 +42,14 @@ test("isolated Gemini package exposes 29 native skills and shared pinned MCP, no
         assert.ok(target.startsWith(`${out}/`), `${path}: link escapes package: ${href}`)
         assert.doesNotThrow(() => readFileSync(target), `${path}: missing ${href}`)
       }
+      for (const match of readFileSync(join(out, path), "utf8").matchAll(/`((?:\.\.\/)+(?:skills\/ui-craft\/references\/|ui-craft\/references\/|examples\/)[^`\s]+\.md)`/g)) {
+        assert.doesNotThrow(() => readFileSync(resolve(dirname(join(out, path)), match[1])), `${path}: missing inline reference ${match[1]}`)
+      }
     }
     assert.throws(() => buildGeminiExtension({ out }), /refusing to overwrite/)
+    for (const [slug, href] of [["shape", "../ui-craft/references/spec.md"], ["sddesign", "../ui-craft/references/loops.md"], ["animate", "../../examples/animation-storyboard.md"], ["delight", "../../examples/animation-storyboard.md"]]) {
+      assert.ok(readFileSync(join(out, "skills", slug, "SKILL.md"), "utf8").includes(`\`${href}\``), `${slug}: expected inline path`)
+    }
   } finally { rmSync(temp, { recursive: true, force: true }) }
 })
 
@@ -62,12 +68,17 @@ test("configuration drift, duplicate names and symlinked sources fail closed", (
   const temp = mkdtempSync(join(tmpdir(), "ui-craft-gemini-test-"))
   try {
     const root = join(temp, "source")
-    for (const path of ["plugins/gemini", "distribution-manifest.json", ".mcp.json", "skills", "commands", ".gemini/skills"]) {
+    for (const path of ["plugins/gemini", "distribution-manifest.json", ".mcp.json", "skills", "commands", ".gemini/skills", "LICENSE", "PRIVACY.md", "assets/icon.svg", "examples/animation-storyboard.md"]) {
       cpSync(join(ROOT, path), join(root, path), { recursive: true })
     }
     const configPath = join(root, ".mcp.json"), config = readFileSync(configPath)
     writeFileSync(configPath, '{"mcpServers":{}}')
     assert.throws(() => buildGeminiExtension({ root, out: join(temp, "bad-pin") }), /differs/)
+    const server = JSON.parse(config).mcpServers["ui-craft"]
+    writeFileSync(configPath, JSON.stringify({ mcpServers: { "ui-craft": { env: server.env, args: server.args, command: server.command } } }))
+    assert.equal(buildGeminiExtension({ root, out: join(temp, "reordered-keys") }).skills, 29)
+    writeFileSync(configPath, JSON.stringify({ mcpServers: { "ui-craft": { ...server, args: [...server.args].reverse() } } }))
+    assert.throws(() => buildGeminiExtension({ root, out: join(temp, "reordered-args") }), /differs/)
     writeFileSync(configPath, config)
     writeFileSync(join(root, "commands/ui-craft.md"), "duplicate")
     assert.throws(() => buildGeminiExtension({ root, out: join(temp, "duplicate") }), /Duplicate/)
