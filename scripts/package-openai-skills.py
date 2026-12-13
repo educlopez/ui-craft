@@ -9,6 +9,7 @@ from pathlib import Path
 import posixpath
 import re
 import sys
+import tempfile
 import zipfile
 
 sys.dont_write_bytecode = True
@@ -144,9 +145,20 @@ def build(out=None):
             item.external_attr = 0o100644 << 16
             archive.writestr(item, data)
     data = buffer.getvalue()
-    if dest.exists() and dest.read_bytes() != data:
-        raise ValueError(f'Different bytes already exist at {dest}; review and bump edition version')
-    dest.write_bytes(data)
+    if dest.exists():
+        if dest.read_bytes() != data:
+            raise ValueError(f'Different bytes already exist at {dest}; review and bump edition version')
+    else:
+        # Stage on the same filesystem; an interrupted write must never expose a partial ZIP.
+        pending = None
+        try:
+            with tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as staged:
+                pending = Path(staged.name)
+                staged.write(data)
+            pending.replace(dest)
+        finally:
+            if pending is not None:
+                pending.unlink(missing_ok=True)
     print(json.dumps({'archive': str(dest), 'version': VERSION,
         'skills': 29, 'files': len(files), 'sha256': hashlib.sha256(data).hexdigest(),
         'uploaded': False, 'submitted': False, 'published': False}, indent=2))

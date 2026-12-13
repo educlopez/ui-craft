@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 sys.dont_write_bytecode = True
@@ -55,7 +56,8 @@ class OpenAISkillsTests(unittest.TestCase):
             dest = Path(tmp) / 'edition.zip'
             self.module.build(dest)
             first = dest.read_bytes()
-            self.module.build(dest)
+            with patch.object(Path, 'replace', side_effect=AssertionError('identical archive rewritten')):
+                self.module.build(dest)
             self.assertEqual(first, dest.read_bytes())
             with zipfile.ZipFile(dest) as z:
                 self.assertIsNone(z.testzip())
@@ -65,6 +67,16 @@ class OpenAISkillsTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Different bytes'):
                 self.module.build(dest)
         self.assertEqual(before, {p: hashlib.sha256((ROOT / p).read_bytes()).digest() for p in before})
+
+    def test_failed_archive_commit_leaves_no_partial_or_temporary_file(self):
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+            dest = Path(tmp) / 'edition.zip'
+            with patch.object(Path, 'replace', side_effect=OSError('simulated commit failure')):
+                with self.assertRaisesRegex(OSError, 'simulated commit failure'):
+                    self.module.build(dest)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+            self.module.build(dest)
+            self.assertTrue(dest.is_file())
 
     def test_capability_dependencies_paths_and_duplicates_fail_closed(self):
         for path, data in [('.mcp.json', b'{}'), ('server/index.mjs', b'code'),
