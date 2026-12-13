@@ -76,6 +76,12 @@ export const SUITES = Object.freeze([
     args: ["scripts/package_openai_plugin_test.py"],
   },
   {
+    id: "openai-skills-package",
+    label: "OpenAI instruction-only profile and source preservation",
+    command: "python3",
+    args: ["scripts/package_openai_skills_test.py"],
+  },
+  {
     id: "marketplace-plan",
     label: "Read-only marketplace release planner regression tests",
     command: "node",
