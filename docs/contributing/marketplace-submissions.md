@@ -77,6 +77,37 @@ Guide: <https://cursor.com/docs/plugins>.
 
 ## OpenAI / Codex
 
+### Authorized skills-only preparation (2026-12-13)
+
+The publisher chose an instruction-only OpenAI package to pursue visibility
+without operating a hosted MCP. This is not a promise that OpenAI will approve
+it or later permit adding MCP to the same listing. The complete local edition
+and the local-MCP support case remain separate and unchanged.
+
+- `nr package:openai:skills` generates `dist/ui-craft-openai-skills-1.2.0.zip`.
+  The existing OpenAI identity `ui-craft` is retained; no second listing is
+  created by the builder. Uploads and review submission require authorization.
+- The build reuses the reviewed instruction-only transformation in
+  `scripts/package-claude-directory.py` through its read-only `entries()` API,
+  adapting only channel labeling and OpenAI metadata. It never writes the
+  generated Claude directory edition. There is no second maintained skill tree.
+- Includes 29 skills, manual reference/checklist fallbacks, MIT license, privacy
+  notice and shared PNG icon. No MCP config/server, hooks, agents, executable
+  helpers, tool downloads or deterministic measurement claims. Existing host
+  tools are optional; without authorized file access it returns proposed text.
+- `python3 scripts/package_openai_skills_test.py` checks source preservation,
+  byte-for-byte shared instruction bodies, unique identities, links, icon,
+  disallowed capabilities and reproducible archives. `nr verify` runs it too.
+- Publish `plugins/openai-skills/PRIVACY.md` to the referenced main-branch URL
+  before uploading; a locally built ZIP does not make that URL available.
+- Check whether the existing personal OpenAI draft permits removing the command
+  MCP. That migration is not verified. Do not delete the draft, create another
+  listing or promise a future MCP update as a workaround.
+- The package version is scoped to this OpenAI snapshot. Do not bump npm,
+  Cursor, Gemini or Claude merely to upload this profile.
+
+### Original complete package (retained)
+
 - Draft manifest: `.codex-plugin/plugin.json` (supported compatibility format).
 - Run `python3 scripts/package-openai-plugin.py` to build
   `dist/ui-craft-openai.zip` from allowlisted files. This never publishes anything.

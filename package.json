@@ -43,6 +43,7 @@
     "check:versions": "node scripts/check-versions-md.mjs",
     "detect": "node scripts/detect.mjs",
     "package:gemini": "node scripts/package-gemini-extension.mjs",
+    "package:openai:skills": "python3 scripts/package-openai-skills.py",
     "release:plan": "node scripts/marketplace-release-plan.mjs",
     "eval:build": "node scripts/eval-build.mjs",
     "sync": "node scripts/sync-mirrors.mjs",

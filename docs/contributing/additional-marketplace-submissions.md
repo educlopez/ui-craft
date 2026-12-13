@@ -2,12 +2,15 @@
 
 Checked 2026-12-05. These are observations, not proof of publication elsewhere.
 Existing Claude, OpenAI and Grok Build submissions are out of scope and unchanged.
+Gemini repository publication was rechecked on 2026-12-13; other rows retain
+their historical check date. A published Git repository does not prove a live
+gallery listing.
 
 | Channel | Observed state | Action / next step |
 | --- | --- | --- |
 | [Skills.sh](https://www.skills.sh/educlopez/ui-craft) | Already public: 32 skill pages, 28.3K total installs at check time. | No submission needed. All 32 security summaries and the four warning reports were read. Do not manufacture installs. |
 | [Glama](https://glama.ai/mcp/servers) | `educlopez` search did not return ui-craft. Add Server opens account signup/login. Not submitted. | Personal account sign-in required. Submit the existing GitHub repository, claim ownership, then verify indexed content. No account or legal terms accepted by the agent. |
-| [Gemini CLI gallery](https://geminicli.com/extensions/) | No root extension manifest/topic in the current repository. Local isolated package prepared; not published or installed. | Obtain explicit Git/repository publication authorization; publish the generated directory as a dedicated public personal repo, add `gemini-cli-extension`, verify GitHub manifest indexing and gallery validation. |
+| [Gemini CLI gallery](https://geminicli.com/extensions/) | Distribution repository [educlopez/ui-craft-gemini](https://github.com/educlopez/ui-craft-gemini) is public and has the gallery topic; manifest is at its root. Source and builder remain here. Gallery inclusion not rechecked on 2026-12-13. | Rebuild from this repository and publish authorized releases to the distribution repository. Do not edit that generated copy by hand or add a root Gemini manifest to this multi-client source repo. |
 | [MCP.so](https://mcp.so/submit) | Search returned no ui-craft. Actual submission form offers only a $39 one-time paid submission. | `skipped_paid_only`: no payment or submission. No free route was visible; do not infer one from older FAQ text. |
 
 ## Skills.sh warnings
