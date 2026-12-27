@@ -235,7 +235,7 @@ var errHTTPNotOK = fmt.Errorf("update-check: non-200 response from GitHub API")
 // "no network" (skip TTL write).
 func defaultFetchRelease(url string) (string, error) {
 	client := &http.Client{Timeout: updateCheckTimeout}
-	resp, err := client.Get(url) //nolint:noctx
+	resp, err := client.Get(url)
 	if err != nil {
 		return "", err
 	}
