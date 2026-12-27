@@ -17,7 +17,7 @@ const selfUpdateHTTPTimeout = 30 * time.Second
 
 func selfUpdateFetchReleaseHTTP(url string) (*SelfUpdateRelease, error) {
 	client := &http.Client{Timeout: selfUpdateHTTPTimeout}
-	resp, err := client.Get(url) //nolint:noctx
+	resp, err := client.Get(url)
 	if err != nil {
 		return nil, fmt.Errorf("self-update: fetch release: %w", err)
 	}
@@ -38,7 +38,7 @@ func selfUpdateFetchReleaseHTTP(url string) (*SelfUpdateRelease, error) {
 
 func selfUpdateDownloadAssetHTTP(url string) ([]byte, error) {
 	client := &http.Client{Timeout: selfUpdateHTTPTimeout}
-	resp, err := client.Get(url) //nolint:noctx
+	resp, err := client.Get(url)
 	if err != nil {
 		return nil, fmt.Errorf("self-update: download: %w", err)
 	}
