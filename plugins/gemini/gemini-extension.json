@@ -5,7 +5,7 @@
   "mcpServers": {
     "ui-craft": {
       "command": "npx",
-      "args": ["-y", "ui-craft-mcp@1.0.0"],
+      "args": ["-y", "ui-craft-mcp@1.0.1"],
       "env": { "UI_CRAFT_MCP_SKILLS": "0" }
     }
   }
