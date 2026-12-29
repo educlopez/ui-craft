@@ -5,7 +5,7 @@
   "components": {
     "detector": {
       "package": "ui-craft-detect",
-      "version": "0.13.0",
+      "version": "0.13.1",
       "runtime": "node>=18",
       "contract": "detector-findings-v1"
     },

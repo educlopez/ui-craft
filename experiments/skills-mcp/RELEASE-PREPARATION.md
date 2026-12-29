@@ -8,7 +8,7 @@ The released MCP remains 0.9.1 and the Claude Directory skills-only edition is r
 
 ### Authorized stable promotion
 
-`python3 package-release.py --stable` explicitly builds MCP 1.0.0 and plugin
+`python3 package-release.py --stable` explicitly builds MCP 1.0.1 and plugin
 1.1.0 archives. Only this explicit mode removes the staged npm publication
 guards. The default remains a private, unpublishable release candidate.
 Run extracted-package checks with `UI_CRAFT_RELEASE_STABLE=1` for stable outputs.
@@ -16,10 +16,10 @@ Stable and RC archives may coexist; SHA256SUMS selects exactly the current build
 
 The trusted `npm-release.yml` workflow builds, tests and publishes the stable
 staging directory without first changing live pins. After npm publication is
-verified, promote the canonical source metadata, install pins and Registry.
-This order avoids making current consumers depend on an unpublished version.
+verified, promote the canonical source metadata and install pins. This order
+avoids making current consumers depend on an unpublished version.
 
-MCP candidate: 1.0.0-rc.1, stable target 1.0.0 only after release gates pass.
+MCP candidate: 1.0.1-rc.1, stable target 1.0.1 only after release gates pass.
 Cursor/OpenAI plugin candidate: 1.1.0-rc.1. Claude Code keeps commit-based versioning
 (no fixed version in its plugin manifest), matching the current distribution contract.
 
@@ -110,8 +110,9 @@ are not certified by those measurements.
    organization allowlisting. No eligibility or approval is asserted here.
 4. Resolve Claude Directory eligibility separately. Do not cancel, replace or
    modify the existing instruction-only candidacy to try the MCP edition.
-5. Promote the candidate version and publish npm only after approval, then Registry;
-   update live pins/install assets/docs and marketplaces as a coordinated change.
+5. Publish npm only after approval. Opt in to Registry in the same dispatch with
+   `publish_registry: true` if both channels are authorized. Once npm is visible,
+   update live pins, install assets, docs and marketplaces as a coordinated change.
    Never point current installations at an unpublished version.
 6. Review staged privacy copy before publishing its canonical policy URL. It
    describes bundled execution and direct browser requests; canonical privacy is unchanged.
@@ -119,8 +120,9 @@ are not certified by those measurements.
 Update after PR #194: native Windows static/worker ownership and extracted-package
 checks now pass on Node 20/22/24; see CROSS-HOST-TRIAL.md. Windows browser and desktop
 GUI checks remain unverified. The user authorized stable publication without more
-manual trials. The npm workflow uses a separate post-publication Registry job with
-short-lived GitHub OIDC, so retrying Registry does not republish the npm version.
+manual trials. The npm workflow uses an opt-in post-publication Registry job with
+short-lived GitHub OIDC, so retrying a failed Registry job does not republish
+the npm version. An npm-only dispatch does not enable that job.
 
 No remote HTTPS server, OAuth service or hosting deployment is created. A cloud
 connector is a separate design/security/deployment decision, not a packaging flag.

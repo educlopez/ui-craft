@@ -121,6 +121,43 @@ test('tokens_lint: CSS custom property definitions are not flagged as off-system
   assert.equal(colorFindings.length, 0, `CSS custom property definitions should not be flagged`);
 });
 
+test('tokens_lint: compact token definitions leave off-system uses on the same line visible', async () => {
+  const result = await tokensLint({
+    code: ':root{/* palette */ --accent:#123456;--gap:13px;--card-radius:9px; color:#123456;gap:13px;border-radius:9px}',
+  });
+  assert.deepEqual(result.findings.map(({ rule, snippet }) => [rule, snippet]), [
+    ['tokens/color', '#123456'],
+    ['tokens/radius', 'border-radius:9px'],
+    ['tokens/spacing', 'gap:13px'],
+  ]);
+});
+
+test('tokens_lint: multiline and inline-style token definitions are masked individually', async () => {
+  const result = await tokensLint({ code: [
+    ':root { --wash: linear-gradient(',
+    '  #123456, var(--accent, #234567)',
+    '); background: #345678;',
+    '  --label: "copy; #456789"; color: #567890; }',
+    '<div style="--gap:13px;--accent:#678901; color: #789012"></div>',
+  ].join('\n') });
+  assert.deepEqual(result.findings.map(({ line, snippet }) => [line, snippet]), [
+    [3, '#345678'], [4, '#567890'], [5, '#789012'],
+  ]);
+});
+
+test('tokens_lint: only the content attribute of theme-color metadata is exempt', async () => {
+  const result = await tokensLint({ code: [
+    '<META CONTENT="#112233"',
+    '  media="(prefers-color-scheme: dark)" NAME=THEME-COLOR data-color="#a1b2c3">',
+    '<meta name="theme-color" content=#1199aa><style>body{color:#223344}</style>',
+    '<meta data-name="theme-color" content="#445566">',
+    '<meta name="description" content="#667788">',
+  ].join('\n') });
+  assert.deepEqual(result.findings.map(({ line, snippet }) => [line, snippet]), [
+    [2, '#a1b2c3'], [3, '#223344'], [4, '#445566'], [5, '#667788'],
+  ]);
+});
+
 // Fix 1: hex after url(//cdn...) must still be flagged (url // is not a line comment)
 test('tokens_lint: hex after url(//cdn...) is correctly flagged (fix 1 false-negative)', async () => {
   const code = `

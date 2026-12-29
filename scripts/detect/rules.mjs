@@ -416,9 +416,23 @@ export const rules = [
     fix: "single brand accent, no gradients",
     scope: "line",
     match(line) {
-      const tw = /bg-gradient-to-[rlbt]{1,2}\s+from-(?:purple|violet|fuchsia|indigo)-\d+(?:\s+via-\S+)?\s+to-(?:cyan|sky|blue|teal)-\d+/;
-      let m = line.match(tw);
-      if (m) return { snippet: m[0] };
+      // Utility order is not semantic. Keep each element and variant separate.
+      for (const [, , classes] of line.matchAll(/\sclass(?:Name)?\s*=\s*(["'])(.*?)\1/g)) {
+        const variants = new Map();
+        for (const token of classes.split(/\s+/)) {
+          const colon = token.lastIndexOf(":");
+          const variant = token.slice(0, colon + 1);
+          const utility = token.slice(colon + 1);
+          const group = variants.get(variant) ?? {};
+          if (/^bg-(?:gradient|linear)-to-(?:[tblr]|[tb][lr])$/.test(utility)) group.direction = token;
+          if (/^from-(?:purple|violet|fuchsia|indigo)-\d+$/.test(utility)) group.from = token;
+          if (/^to-(?:cyan|sky|blue|teal)-\d+$/.test(utility)) group.to = token;
+          variants.set(variant, group);
+        }
+        for (const { direction, from, to } of variants.values()) {
+          if (direction && from && to) return { snippet: [direction, from, to].join(" ") };
+        }
+      }
 
       // Same tell written as raw CSS. Mirrors the utility-class strictness above:
       // one stop in the purple/violet/indigo band AND one in the cyan/sky/blue band.
@@ -989,35 +1003,59 @@ export const rules = [
     severity: "critical",
     description: "input/textarea with placeholder but no label",
     fix: "Placeholders are not labels — they disappear on focus and break screen readers. Add a <label>, aria-label, or aria-labelledby. See references/forms.md and references/accessibility.md.",
-    scope: "line",
-    match(line, ctx) {
-      const re = /<(input|textarea)\b[^>]*\bplaceholder\s*=/;
-      const m = line.match(re);
-      if (!m) return false;
-      const tag = m[0];
-      // Skip inputs that don't need labels.
-      if (/\btype\s*=\s*["'](?:hidden|submit|button|reset|image)["']/.test(tag)) return false;
-      // Already has an accessible name?
-      if (/\baria-label\s*=/.test(tag) || /\baria-labelledby\s*=/.test(tag)) return false;
-      // Check the same JSX element — a placeholder attr might span lines. Approximate by
-      // peeking ahead a couple of lines for closing > or aria-* before it.
-      const lines = ctx && ctx.lines;
-      const idx = ctx && ctx.lineIdx;
-      if (lines && typeof idx === "number") {
-        // Build a small window from the opening tag to its first closing >.
-        let window = line;
-        for (let j = idx + 1; j < Math.min(lines.length, idx + 4); j++) {
-          window += "\n" + lines[j];
-          if (/>/.test(lines[j])) break;
+    scope: "file",
+    matchFile(content, lines, ctx) {
+      if (!/\bplaceholder\s*=/i.test(content)) return [];
+      // Only resolve literal relationships. JSX expressions are not evaluated.
+      const tags = /<(\/?)(label|input|textarea|button|meter|output|progress|select)(?=[\s/>])((?:"[^"]*"|'[^']*'|\{[^{}]*\}|[^"'<>{}])*)>/gi;
+      const targets = new Set();
+      const wrappers = [];
+      const fields = [];
+      let unknownTarget = false;
+      let lineIdx = 0;
+      let lineStart = 0;
+      let newline = content.indexOf("\n");
+      for (const match of content.matchAll(tags)) {
+        while (newline !== -1 && newline < match.index) {
+          lineStart = newline + 1;
+          lineIdx++;
+          newline = content.indexOf("\n", lineStart);
         }
-        if (/\baria-label\s*=/.test(window) || /\baria-labelledby\s*=/.test(window)) return false;
-
-        // Check preceding 3 lines for a wrapping <label …> or htmlFor/for pointing at this.
-        const from = Math.max(0, idx - 3);
-        const preceding = lines.slice(from, idx).join("\n");
-        if (/<label\b/.test(preceding)) return false;
+        if (insideComment(ctx, lineIdx, match.index - lineStart)) continue;
+        const [, closing, rawName, rawAttrs] = match;
+        const name = rawName.toLowerCase();
+        if (closing) {
+          if (name === "label") wrappers.pop();
+          continue;
+        }
+        const attrs = new Map();
+        const attrPattern = /(?:^|\s)([^\s=/"'{}]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^{}]*)\}|([^\s"'={}<>]+)))?|\{[^{}]*\}/g;
+        for (const [, key, double, single, expression, bare] of rawAttrs.matchAll(attrPattern)) {
+          if (key) attrs.set(key.toLowerCase(), expression === undefined ? double ?? single ?? bare ?? "" : null);
+        }
+        if (name === "label") {
+          const target = attrs.has("for") ? attrs.get("for") : attrs.get("htmlfor");
+          if (target) targets.add(target);
+          if (target === null) unknownTarget = true;
+          if (!/\/\s*$/.test(rawAttrs)) wrappers.push({ implicit: target === undefined, used: false });
+          continue;
+        }
+        const type = attrs.get("type")?.toLowerCase();
+        if (name === "input" && type === "hidden") continue;
+        const wrapper = wrappers.at(-1);
+        const wrapped = wrapper?.implicit && !wrapper.used;
+        if (wrapper) wrapper.used = true;
+        if (!["input", "textarea"].includes(name) || !attrs.has("placeholder")) continue;
+        if (name === "input" && ["submit", "button", "reset", "image"].includes(type)) continue;
+        if (wrapped || attrs.has("aria-label") || attrs.has("aria-labelledby")) continue;
+        const id = attrs.get("id");
+        if (id === null || /\{\s*\.\.\./.test(rawAttrs)) continue;
+        const snippet = match[0].split(/\r?\n/, 1)[0].slice(0, 100);
+        if (isDisplayedNotApplied(lines[lineIdx], snippet, { ...ctx, lineIdx })) continue;
+        fields.push({ line: lineIdx + 1, snippet, id });
       }
-      return { snippet: line.match(/<(?:input|textarea)\b[^>]*\bplaceholder\s*=\s*["'][^"']*["']/)?.[0]?.slice(0, 100) || "placeholder without label" };
+      return fields.filter(({ id }) => !id || (!unknownTarget && !targets.has(id)))
+        .map(({ line, snippet }) => ({ line, snippet }));
     },
   },
   {
