@@ -10,6 +10,7 @@ import os from "node:os";
 import fs from "node:fs";
 import {
   scan,
+  scanFile,
   scanUrl,
   buildClaudeHookSettings,
   buildCursorHookSettings,
@@ -23,6 +24,23 @@ import {
   replaceMarkers,
   DEFAULT_GHA_CONFIG,
 } from "./detect.mjs";
+
+test("gradient detection handles Tailwind v3/v4, utility order and matching variants", () => {
+  const found = (source) => scanFile("hero.tsx", source, {}).some((f) => f.rule === "purple-cyan-gradient");
+  assert.ok(found('<div className="from-purple-500 to-cyan-500 bg-gradient-to-r" />'));
+  assert.ok(found('<div className="dark:to-cyan-500 dark:bg-linear-to-br dark:from-purple-500" />'));
+  assert.ok(found('<div class="bg-linear-to-r from-purple-500 to-cyan-500" />'));
+  assert.ok(found('<div className={"bg-gradient-to-r from-purple-500 to-cyan-500"} />'));
+  assert.ok(found('<div className={' + String.fromCharCode(96) + 'bg-gradient-to-r from-purple-500 to-cyan-500' + String.fromCharCode(96) + '} />'));
+  assert.ok(found('<div class="bg-gradient-to-r from-purple-500/60 to-cyan-500/50" />'));
+  assert.ok(found('<div class="bg-gradient-to-r from-purple-500 to-cyan-500!" />'));
+  assert.ok(found('<div class="!bg-linear-to-r from-purple-500 !to-cyan-500" />'));
+  assert.ok(!found('<div className={"' + 'p-2\\n'.repeat(64) + '" + extra} />'));
+  assert.ok(!found('<code><div class="bg-gradient-to-r from-purple-500 via-pink-500 to-cyan-500"></div></code>'));
+  assert.ok(!found('<div><!-- <i class="bg-gradient-to-r from-purple-500 via-pink-500 to-cyan-500"></i> --></div>'));
+  assert.ok(!found('<div class="bg-linear-to-r from-purple-500 dark:to-cyan-500" />'));
+  assert.ok(!found('<div class="bg-linear-to-r from-purple-500"><span class="to-cyan-500" /></div>'));
+});
 import {
   readFileNoFollow,
   readFileSnapshotNoFollow,
@@ -461,6 +479,43 @@ test("copy/em-dash-flood fires at 3+ em dashes in visible text, ignores comments
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("forms/placeholder-as-label checks the actual label association", () => {
+  const findings = (source, file = "form.html") => scanFile(file, source, {})
+    .filter((finding) => finding.rule === "forms/placeholder-as-label")
+    .map((finding) => finding.line);
+  assert.deepEqual(findings(
+    '<label for="other">Email</label>\n<input id="email" placeholder="Email">',
+  ), [2]);
+  assert.deepEqual(findings(
+    '<label for="other">Other</label>\n<input id="other" placeholder="Other">\n<input id="email" placeholder="Email">',
+  ), [3]);
+  assert.deepEqual(findings('<label for="other">Email <input id="email" placeholder="Email"></label>'), [1]);
+  assert.deepEqual(findings('<label>Email</label>\n<input id="email" placeholder="Email">'), [2]);
+  assert.deepEqual(findings('<label>Email <input id="email" placeholder="Email"></label>'), []);
+  assert.deepEqual(findings('<label for=email>Email</label>\n\n\n\n<input id="email"\n placeholder="Email">'), []);
+  assert.deepEqual(findings('<input id="email" placeholder="Email"><label for="email">Email</label>'), []);
+  assert.deepEqual(findings('<label data-for="email">Email</label>\n<input id="email" placeholder="Email">'), [2]);
+  assert.deepEqual(findings('<!-- <label for="email">Email</label> -->\n<input id="email" placeholder="Email">'), [2]);
+  assert.deepEqual(findings('<label htmlFor="other">Email</label>\n<input id="email" placeholder="Email" />', 'form.tsx'), [2]);
+  assert.deepEqual(findings('<label htmlFor="email">Email</label>\n<input id="email" placeholder="Email" />', 'form.tsx'), []);
+  assert.deepEqual(findings('<label htmlFor={id}>Email</label>\n<input id={id} placeholder="Email" />', 'form.tsx'), []);
+  assert.deepEqual(findings('<label htmlFor={otherId}>Other</label>\n<input id="email" placeholder="Email" />', 'form.tsx'), [2]);
+  assert.deepEqual(findings('<input placeholder="Email" style={{ width: 100 }} />', 'form.tsx'), [1]);
+  assert.deepEqual(findings('<input onChange={() => { update({ value: "}" }); }} placeholder="Email" />', 'form.tsx'), [1]);
+  assert.deepEqual(findings("<input placeholder=\"Email\" onChange={e => update(e.target.value.replace(/'/g, \"\"))} />", 'form.tsx'), [1]);
+  assert.deepEqual(findings('<input value={count! / 2} placeholder="Email" />', 'form.tsx'), [1]);
+  assert.deepEqual(findings("<input onChange={e => { return /'/g.test(e.target.value); }} placeholder=\"Email\" />", 'form.tsx'), [1]);
+  assert.deepEqual(findings('<input onChange={e => { return !/[>"]/.test(e.target.value); }} placeholder="Email" />', 'form.tsx'), [1]);
+  assert.deepEqual(findings('<input value={this.#return / 2} placeholder="Email" />', 'form.tsx'), [1]);
+  assert.deepEqual(findings('<label style={{ display: "block" }}>Email <input placeholder="Email" /></label>', 'form.tsx'), []);
+  assert.deepEqual(findings('<input x={\n'.repeat(2000) + '<input placeholder="Email" />', 'form.tsx'), [2001]);
+  assert.deepEqual(findings('<input x={' + '/['.repeat(2000) + '\n<input placeholder="Email" />', 'form.tsx'), [2]);
+  assert.deepEqual(findings('<input x={/[ <input placeholder="Email" value={/x/} />', 'form.tsx'), [1]);
+  assert.deepEqual(findings('<input aria-label="Email" placeholder="Email">'), []);
+  assert.deepEqual(findings('<input aria-labelledby="email-caption" placeholder="Email"><span id="email-caption">Email</span>'), []);
+  assert.deepEqual(findings('<input placeholder="Email"\n type="hidden">'), []);
 });
 
 test("copy/scroll-cue fires on scroll cues, skips real labels", async () => {

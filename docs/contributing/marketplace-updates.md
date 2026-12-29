@@ -14,7 +14,7 @@ an installed user's update are separate events.
 | Claude Directory full-plugin submission | Same ref/scan mechanism, subject to eligibility and review. A rejected submission stops scanning until resubmitted. | Do not assume another push clears a policy rejection. Keep separate from skills-only and resolve its actual blocker before any authorized resubmit. |
 | OpenAI / ChatGPT / Codex public plugin | Metadata, assets and skills are an uploaded package snapshot. Our local MCP runtime is bundled in that snapshot too. | Bump the package version, build a complete stable ZIP, upload to the existing plugin, resolve checks, obtain review and publish when eligible/authorized. No new listing per update. |
 | npm `ui-craft-mcp` and `ui-craft-detect` | A published version is not changed by a Git push. Existing exact-version launchers do not follow npm's latest tag. | Publish a new version of each changed npm package, verify it exists, then update relevant pins and dependent packages. |
-| Official MCP Registry | Versioned metadata, not our runtime or an auto-release service. Each publication needs a unique version. | After npm is visible, publish the matching descriptor. Our dispatch-only `npm-release.yml` already does this for MCP in a dependent job; retry Registry alone if npm already succeeded. |
+| Official MCP Registry | Versioned metadata, not our runtime or an auto-release service. Each publication needs a unique version. | Opt in with `publish_registry: true` when dispatching the MCP npm release. The dependent job waits for npm visibility before publishing the matching descriptor. If that job fails, retry it alone. |
 | Cursor / Grok Build official marketplace | Repository submission and review are documented. A guaranteed post-approval ingestion cadence was not established by the sources checked. | Bump the declared Cursor version for changed content. Verify the publisher portal's supported update flow and indexed commit; do not invent an API or promise push-to-live. |
 | Community directory, formerly cursor.directory | Its edit form stores components separately. The public repo has a daily sync of the *official marketplace catalog*; that is not evidence that every GitHub-submitted listing follows main. | Compare the existing listing with the release. Edit/re-import only if needed and supported. Install-payload edits can trigger a security rescan and hide the listing until it passes. Retain the uploaded PNG if it avoids the SVG inversion. |
 | Gemini CLI extension gallery (prepared, not published) | Public GitHub extension repository with a root manifest and `gemini-cli-extension` topic; gallery crawls daily and validates. Git-backed installs still need an update. | Build `nr package:gemini`, inspect its contents, verify its npm pin, then publish the isolated distribution repository only with authorization. Never install this multi-client source repository as an extension: Gemini would discover incompatible root hooks/agents. See `additional-marketplace-submissions.md`. |
@@ -88,7 +88,10 @@ actual generated package diff before deciding that a channel is unaffected.
    are historical, not the current publication state.
 4. Obtain explicit authorization for external actions. For MCP, the authorized
    dispatch is `.github/workflows/npm-release.yml` with an exact package/version;
-   it publishes npm and then Registry. This does **not** upload plugin ZIPs.
+   it publishes only to npm by default. Set `publish_registry: true` to also
+   publish the matching MCP Registry entry in that run. Do not redispatch an
+   already published npm version to add its Registry entry later; that requires
+   a separate authorized Registry-only action. This does **not** upload plugin ZIPs.
 5. Verify the public npm version before promoting exact pins and releasing
    dependent Git plugins, bundles or CLI binaries. Do not rewrite historical pins
    in already-shipped `VERSIONS.md` entries.

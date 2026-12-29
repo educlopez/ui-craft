@@ -11,9 +11,14 @@ on:
           - ui-craft-detect
           - ui-craft-mcp
       version:
-        description: Exact package.json version to publish (without v prefix)
+        description: Exact npm package version to publish (without v prefix)
         required: true
         type: string
+      publish_registry:
+        description: Also publish MCP Registry metadata after npm (MCP package only)
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -34,7 +39,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
-          node-version: "20"
+          node-version: "22.14.0"
           registry-url: "https://registry.npmjs.org"
 
       - name: Setup npm trusted publishing client
@@ -105,7 +110,7 @@ jobs:
 
   registry:
     name: Publish official MCP Registry metadata
-    if: inputs.package == 'ui-craft-mcp'
+    if: inputs.package == 'ui-craft-mcp' && inputs.publish_registry
     needs: publish
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -113,7 +118,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '20'
+          node-version: '22.14.0'
       - name: Verify npm ownership metadata is publicly available
         env:
           REQUESTED_VERSION: ${{ inputs.version }}

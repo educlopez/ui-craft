@@ -8,6 +8,8 @@
  * not on the 8pt scale, or arbitrary z-index integers.
  */
 
+import { maskTokenDefinitions } from './token-definitions.mjs';
+
 // Token scale data derived from tokens.md
 
 // Allowed border-radius px values: 0, 2, 6, 10, 14, 20, 9999
@@ -29,7 +31,7 @@ const ALLOWED_Z = new Set([0, 1, 10, 20, 30, 40, 50, 60]);
  * @returns {Array<{rule: string, line: number, snippet: string, fix: string, expected: string, severity: string}>}
  */
 export function scanTokens(code, filename = '<inline>') {
-  const lines = code.split('\n');
+  const lines = maskTokenDefinitions(code).split('\n');
   const findings = [];
 
   // Patterns
@@ -87,10 +89,8 @@ export function scanTokens(code, filename = '<inline>') {
     // (Lines partially inside a block comment are handled per-match in the color rule below.)
     if (blockCommentAtLineStart) continue;
 
-    // Rule: tokens/color — raw hex not in CSS var definition
-    // Skip lines that define a CSS custom property (--var: #hex is fine, it IS the token)
-    const isCssPropDef = /^\s*--[a-zA-Z]/.test(lineText);
-    if (!isCssPropDef) {
+    // Rule: tokens/color — raw hex outside token sources.
+    {
       let m;
       hexColorRe.lastIndex = 0;
       while ((m = hexColorRe.exec(lineText)) !== null) {

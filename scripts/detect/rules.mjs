@@ -97,6 +97,108 @@ export function enclosingBlock(ctx, maxLines = 40) {
   return lines.slice(start, end + 1).join("\n");
 }
 
+const REGEXP_PREFIX_KEYWORDS = new Set(["return", "throw", "case", "yield", "await", "typeof", "void", "delete"]);
+function regexpPrefixKeywordAt(content, end) {
+  if (!/[\w$]/.test(content[end] ?? "")) return false;
+  let start = end;
+  while (/[\w$]/.test(content[start - 1] ?? "")) start--;
+  let before = start - 1;
+  while (/\s/.test(content[before] ?? "")) before--;
+  return content[before] !== "." && content[before] !== "#" &&
+    REGEXP_PREFIX_KEYWORDS.has(content.slice(start, end + 1));
+}
+
+function regexpCanStart(content, slash) {
+  let prev = slash - 1;
+  while (/\s/.test(content[prev] ?? "")) prev--;
+  const c = content[prev];
+  if (!c) return true;
+  if (c === "!") {
+    let left = prev - 1;
+    while (/\s/.test(content[left] ?? "")) left--;
+    // TypeScript non-null assertions end an expression, as opposed to unary !.
+    return regexpPrefixKeywordAt(content, left) || !/[\w$\])}'"\x60]/.test(content[left] ?? "");
+  }
+  if ("(=:[,?&|{;>".includes(c)) return true;
+  return regexpPrefixKeywordAt(content, prev);
+}
+
+/** Once per file, index possible unescaped regexp closers for each start. */
+function regexpClosers(source) {
+  const escaped = new Uint8Array(source.length);
+  for (let i = 0; i + 1 < source.length; i++) {
+    if (source[i] === "\\" && !/[\r\n]/.test(source[i + 1])) escaped[++i] = 1;
+  }
+  const ends = new Int32Array(source.length + 1);
+  ends[source.length] = -1;
+  let outside = -1, inside = -1;
+  for (let i = source.length - 1; i >= 0; i--) {
+    if (!escaped[i]) {
+      const c = source[i];
+      if (c === "\r" || c === "\n") outside = inside = -1;
+      else if (c === "[") outside = inside;
+      else if (c === "]") inside = outside;
+      else if (c === "/") outside = i;
+    }
+    ends[i] = outside;
+  }
+  return ends;
+}
+
+/** Read the end of a markup tag, leaving JSX expressions opaque to the attribute reader. */
+function readFormTag(content, start, recovery) {
+  const braces = [];
+  let attrs = "", quote = "", last = start;
+  for (let i = start; i < content.length; i++) {
+    const c = content[i];
+    const depth = braces.length;
+    if (quote) {
+      if (c === "\\" && depth) i++;
+      else if (c === quote) quote = "";
+      continue;
+    }
+    if (c === '"' || c === "'" || (depth && c === "\x60")) { quote = c; continue; }
+    if (depth && content.startsWith("/*", i)) {
+      const end = content.indexOf("*/", i + 2);
+      if (end === -1) break;
+      i = end + 1;
+      continue;
+    }
+    if (depth && content.startsWith("//", i)) {
+      const end = content.indexOf("\n", i + 2);
+      if (end === -1) break;
+      i = end;
+      continue;
+    }
+    if (depth && c === "/" && regexpCanStart(content, i)) {
+      // Independent lookups let a later tag recover on the same line without
+      // rescanning the failed suffix or assuming it contains no valid regexp.
+      recovery.regexpEnds ??= regexpClosers(content);
+      const end = recovery.regexpEnds[i + 1];
+      if (end === -1) break;
+      i = end;
+      continue;
+    }
+    if (c === "{") {
+      if (recovery.incomplete.has(i)) break;
+      braces.push(i);
+    } else if (c === "}" && depth) {
+      const expressionStart = braces.pop();
+      if (!braces.length) {
+        const expression = content.slice(expressionStart + 1, i);
+        attrs += content.slice(last, expressionStart) + (/^\s*\.\.\./.test(expression) ? "{...}" : "{}");
+        last = i + 1;
+      }
+    } else if (!depth && c === ">") {
+      return { attrs: attrs + content.slice(last, i), end: i + 1 };
+    } else if (!depth && c === "<") return null;
+  }
+  // Later tag candidates may begin inside an unterminated expression. Reuse
+  // the failed brace positions rather than scanning to EOF for each candidate.
+  for (const opening of braces) recovery.incomplete.add(opening);
+  return null;
+}
+
 /** A selector that names itself as the counter-example rather than the intent. */
 const DEMO_SELECTOR = /(?:^|[\s.#[="'-])(?:slop|bad|before|dont|do-not|anti-?pattern|worse|naive|unstyled)(?:[\s.#\]="'-]|$)/i;
 
@@ -416,9 +518,26 @@ export const rules = [
     fix: "single brand accent, no gradients",
     scope: "line",
     match(line) {
-      const tw = /bg-gradient-to-[rlbt]{1,2}\s+from-(?:purple|violet|fuchsia|indigo)-\d+(?:\s+via-\S+)?\s+to-(?:cyan|sky|blue|teal)-\d+/;
-      let m = line.match(tw);
-      if (m) return { snippet: m[0] };
+      // Utility order is not semantic. Keep each element and variant separate.
+      const literals = /\sclass(?:Name)?\s*=\s*(?:\{\s*(["'\x60])((?:\\.|(?!\1)[^\\])*)\1\s*\}|(["'])((?:\\.|(?!\3)[^\\])*)\3)/g;
+      for (const [source, , expression, , literal] of line.matchAll(literals)) {
+        const classes = expression ?? literal;
+        if (classes.includes("${")) continue; // Interpolations are not a static class list.
+        const variants = new Map();
+        for (const token of classes.split(/\s+/)) {
+          const colon = token.lastIndexOf(":");
+          const variant = token.slice(0, colon + 1);
+          const utility = token.slice(colon + 1).replace(/^!|!$/g, "");
+          const group = variants.get(variant) ?? {};
+          if (/^bg-(?:gradient|linear)-to-(?:[tblr]|[tb][lr])$/.test(utility)) group.direction = token;
+          if (/^from-(?:purple|violet|fuchsia|indigo)-\d+(?:\/(?:\d+|\[[^\]]+\]))?$/.test(utility)) group.from = token;
+          if (/^to-(?:cyan|sky|blue|teal)-\d+(?:\/(?:\d+|\[[^\]]+\]))?$/.test(utility)) group.to = token;
+          variants.set(variant, group);
+        }
+        for (const { direction, from, to } of variants.values()) {
+          if (direction && from && to) return { snippet: source.trimStart() };
+        }
+      }
 
       // Same tell written as raw CSS. Mirrors the utility-class strictness above:
       // one stop in the purple/violet/indigo band AND one in the cyan/sky/blue band.
@@ -989,35 +1108,63 @@ export const rules = [
     severity: "critical",
     description: "input/textarea with placeholder but no label",
     fix: "Placeholders are not labels — they disappear on focus and break screen readers. Add a <label>, aria-label, or aria-labelledby. See references/forms.md and references/accessibility.md.",
-    scope: "line",
-    match(line, ctx) {
-      const re = /<(input|textarea)\b[^>]*\bplaceholder\s*=/;
-      const m = line.match(re);
-      if (!m) return false;
-      const tag = m[0];
-      // Skip inputs that don't need labels.
-      if (/\btype\s*=\s*["'](?:hidden|submit|button|reset|image)["']/.test(tag)) return false;
-      // Already has an accessible name?
-      if (/\baria-label\s*=/.test(tag) || /\baria-labelledby\s*=/.test(tag)) return false;
-      // Check the same JSX element — a placeholder attr might span lines. Approximate by
-      // peeking ahead a couple of lines for closing > or aria-* before it.
-      const lines = ctx && ctx.lines;
-      const idx = ctx && ctx.lineIdx;
-      if (lines && typeof idx === "number") {
-        // Build a small window from the opening tag to its first closing >.
-        let window = line;
-        for (let j = idx + 1; j < Math.min(lines.length, idx + 4); j++) {
-          window += "\n" + lines[j];
-          if (/>/.test(lines[j])) break;
+    scope: "file",
+    matchFile(content, lines, ctx) {
+      if (!/\bplaceholder\s*=/i.test(content)) return [];
+      // Only resolve literal relationships. JSX expressions are not evaluated.
+      const tags = /<(\/?)(label|input|textarea|button|meter|output|progress|select)(?=[\s/>])/gi;
+      const targets = new Set();
+      const wrappers = [];
+      const fields = [];
+      const recovery = { incomplete: new Set() };
+      let lineIdx = 0;
+      let lineStart = 0;
+      let newline = content.indexOf("\n");
+      let match;
+      while ((match = tags.exec(content))) {
+        while (newline !== -1 && newline < match.index) {
+          lineStart = newline + 1;
+          lineIdx++;
+          newline = content.indexOf("\n", lineStart);
         }
-        if (/\baria-label\s*=/.test(window) || /\baria-labelledby\s*=/.test(window)) return false;
-
-        // Check preceding 3 lines for a wrapping <label …> or htmlFor/for pointing at this.
-        const from = Math.max(0, idx - 3);
-        const preceding = lines.slice(from, idx).join("\n");
-        if (/<label\b/.test(preceding)) return false;
+        if (insideComment(ctx, lineIdx, match.index - lineStart)) continue;
+        const [, closing, rawName] = match;
+        const tag = readFormTag(content, tags.lastIndex, recovery);
+        if (!tag) continue;
+        tags.lastIndex = tag.end;
+        const rawAttrs = tag.attrs;
+        const name = rawName.toLowerCase();
+        if (closing) {
+          if (name === "label") wrappers.pop();
+          continue;
+        }
+        const attrs = new Map();
+        const attrPattern = /(?:^|\s)([^\s=/"'{}]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^{}]*)\}|([^\s"'={}<>]+)))?|\{[^{}]*\}/g;
+        for (const [, key, double, single, expression, bare] of rawAttrs.matchAll(attrPattern)) {
+          if (key) attrs.set(key.toLowerCase(), expression === undefined ? double ?? single ?? bare ?? "" : null);
+        }
+        if (name === "label") {
+          const target = attrs.has("for") ? attrs.get("for") : attrs.get("htmlfor");
+          if (target) targets.add(target);
+          if (!/\/\s*$/.test(rawAttrs)) wrappers.push({ implicit: target === undefined || target === null, used: false });
+          continue;
+        }
+        const type = attrs.get("type")?.toLowerCase();
+        if (name === "input" && type === "hidden") continue;
+        const wrapper = wrappers.at(-1);
+        const wrapped = wrapper?.implicit && !wrapper.used;
+        if (wrapper) wrapper.used = true;
+        if (!["input", "textarea"].includes(name) || !attrs.has("placeholder")) continue;
+        if (name === "input" && ["submit", "button", "reset", "image"].includes(type)) continue;
+        if (wrapped || attrs.has("aria-label") || attrs.has("aria-labelledby")) continue;
+        const id = attrs.get("id");
+        if (id === null || /\{\s*\.\.\./.test(rawAttrs)) continue;
+        const snippet = content.slice(match.index, tag.end).split(/\r?\n/, 1)[0].slice(0, 100);
+        if (isDisplayedNotApplied(lines[lineIdx], snippet, { ...ctx, lineIdx })) continue;
+        fields.push({ line: lineIdx + 1, snippet, id });
       }
-      return { snippet: line.match(/<(?:input|textarea)\b[^>]*\bplaceholder\s*=\s*["'][^"']*["']/)?.[0]?.slice(0, 100) || "placeholder without label" };
+      return fields.filter(({ id }) => !id || !targets.has(id))
+        .map(({ line, snippet }) => ({ line, snippet }));
     },
   },
   {
