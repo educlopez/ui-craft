@@ -98,6 +98,16 @@ export function enclosingBlock(ctx, maxLines = 40) {
 }
 
 const REGEXP_PREFIX_KEYWORDS = new Set(["return", "throw", "case", "yield", "await", "typeof", "void", "delete"]);
+function regexpPrefixKeywordAt(content, end) {
+  if (!/[\w$]/.test(content[end] ?? "")) return false;
+  let start = end;
+  while (/[\w$]/.test(content[start - 1] ?? "")) start--;
+  let before = start - 1;
+  while (/\s/.test(content[before] ?? "")) before--;
+  return content[before] !== "." && content[before] !== "#" &&
+    REGEXP_PREFIX_KEYWORDS.has(content.slice(start, end + 1));
+}
+
 function regexpCanStart(content, slash) {
   let prev = slash - 1;
   while (/\s/.test(content[prev] ?? "")) prev--;
@@ -107,15 +117,32 @@ function regexpCanStart(content, slash) {
     let left = prev - 1;
     while (/\s/.test(content[left] ?? "")) left--;
     // TypeScript non-null assertions end an expression, as opposed to unary !.
-    return !/[\w$\])}'"\x60]/.test(content[left] ?? "");
+    return regexpPrefixKeywordAt(content, left) || !/[\w$\])}'"\x60]/.test(content[left] ?? "");
   }
   if ("(=:[,?&|{;>".includes(c)) return true;
-  if (!/[\w$]/.test(c)) return false;
-  let start = prev;
-  while (/[\w$]/.test(content[start - 1] ?? "")) start--;
-  let before = start - 1;
-  while (/\s/.test(content[before] ?? "")) before--;
-  return content[before] !== "." && REGEXP_PREFIX_KEYWORDS.has(content.slice(start, prev + 1));
+  return regexpPrefixKeywordAt(content, prev);
+}
+
+/** Once per file, index possible unescaped regexp closers for each start. */
+function regexpClosers(source) {
+  const escaped = new Uint8Array(source.length);
+  for (let i = 0; i + 1 < source.length; i++) {
+    if (source[i] === "\\" && !/[\r\n]/.test(source[i + 1])) escaped[++i] = 1;
+  }
+  const ends = new Int32Array(source.length + 1);
+  ends[source.length] = -1;
+  let outside = -1, inside = -1;
+  for (let i = source.length - 1; i >= 0; i--) {
+    if (!escaped[i]) {
+      const c = source[i];
+      if (c === "\r" || c === "\n") outside = inside = -1;
+      else if (c === "[") outside = inside;
+      else if (c === "]") inside = outside;
+      else if (c === "/") outside = i;
+    }
+    ends[i] = outside;
+  }
+  return ends;
 }
 
 /** Read the end of a markup tag, leaving JSX expressions opaque to the attribute reader. */
@@ -144,21 +171,11 @@ function readFormTag(content, start, recovery) {
       continue;
     }
     if (depth && c === "/" && regexpCanStart(content, i)) {
-      // Ignore quotes and braces inside regexp literals. A regexp cannot
-      // continue past an unescaped line break; remember failed spans.
-      if (i >= recovery.badRegexpStart && i < recovery.badRegexpEnd) break;
-      let end = i + 1, inClass = false;
-      for (; end < content.length && !/[\r\n]/.test(content[end]); end++) {
-        if (content[end] === "\\" && !/[\r\n]/.test(content[end + 1] ?? "")) end++;
-        else if (content[end] === "[") inClass = true;
-        else if (content[end] === "]") inClass = false;
-        else if (content[end] === "/" && !inClass) break;
-      }
-      if (content[end] !== "/") {
-        recovery.badRegexpStart = i;
-        recovery.badRegexpEnd = end;
-        break;
-      }
+      // Independent lookups let a later tag recover on the same line without
+      // rescanning the failed suffix or assuming it contains no valid regexp.
+      recovery.regexpEnds ??= regexpClosers(content);
+      const end = recovery.regexpEnds[i + 1];
+      if (end === -1) break;
       i = end;
       continue;
     }
@@ -1099,7 +1116,7 @@ export const rules = [
       const targets = new Set();
       const wrappers = [];
       const fields = [];
-      const recovery = { incomplete: new Set(), badRegexpStart: -1, badRegexpEnd: -1 };
+      const recovery = { incomplete: new Set() };
       let lineIdx = 0;
       let lineStart = 0;
       let newline = content.indexOf("\n");

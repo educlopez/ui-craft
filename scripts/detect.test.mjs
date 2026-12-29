@@ -507,9 +507,12 @@ test("forms/placeholder-as-label checks the actual label association", () => {
   assert.deepEqual(findings("<input placeholder=\"Email\" onChange={e => update(e.target.value.replace(/'/g, \"\"))} />", 'form.tsx'), [1]);
   assert.deepEqual(findings('<input value={count! / 2} placeholder="Email" />', 'form.tsx'), [1]);
   assert.deepEqual(findings("<input onChange={e => { return /'/g.test(e.target.value); }} placeholder=\"Email\" />", 'form.tsx'), [1]);
+  assert.deepEqual(findings('<input onChange={e => { return !/[>"]/.test(e.target.value); }} placeholder="Email" />', 'form.tsx'), [1]);
+  assert.deepEqual(findings('<input value={this.#return / 2} placeholder="Email" />', 'form.tsx'), [1]);
   assert.deepEqual(findings('<label style={{ display: "block" }}>Email <input placeholder="Email" /></label>', 'form.tsx'), []);
   assert.deepEqual(findings('<input x={\n'.repeat(2000) + '<input placeholder="Email" />', 'form.tsx'), [2001]);
   assert.deepEqual(findings('<input x={' + '/['.repeat(2000) + '\n<input placeholder="Email" />', 'form.tsx'), [2]);
+  assert.deepEqual(findings('<input x={/[ <input placeholder="Email" value={/x/} />', 'form.tsx'), [1]);
   assert.deepEqual(findings('<input aria-label="Email" placeholder="Email">'), []);
   assert.deepEqual(findings('<input aria-labelledby="email-caption" placeholder="Email"><span id="email-caption">Email</span>'), []);
   assert.deepEqual(findings('<input placeholder="Email"\n type="hidden">'), []);
