@@ -158,6 +158,25 @@ test('tokens_lint: only the content attribute of theme-color metadata is exempt'
   ]);
 });
 
+test('tokens_lint: bad CSS cannot hide later HTML and comparison symbols do not end tokens', async () => {
+  const result = await tokensLint({ code: [
+    ':root{--larger: 1 > 0 #123456;--smaller: 1 < 2 #234567;}',
+    '<style>:root{--bad:"oops',
+    '}</style>',
+    "<div style='color:#345678;border-radius:9px;gap:13px'></div>",
+    "<style>:root{--commented:/* oops</style><b style='color:#456789'>ok</b>",
+    "--unfinished: 1 <b style='color:#567890'>ok</b>",
+  ].join('\n') });
+  assert.deepEqual(result.findings.map(({ line, snippet }) => [line, snippet]), [
+    [4, '#345678'], [4, 'border-radius:9px'], [4, 'gap:13px'], [5, '#456789'], [6, '#567890'],
+  ]);
+});
+
+test('tokens_lint: many blank lines preserve the next finding and source location', async () => {
+  const result = await tokensLint({ code: '\n'.repeat(32000) + ':root{--ok:#123456}body{color:#234567}' });
+  assert.deepEqual(result.findings.map(({ line, snippet }) => [line, snippet]), [[32001, '#234567']]);
+});
+
 // Fix 1: hex after url(//cdn...) must still be flagged (url // is not a line comment)
 test('tokens_lint: hex after url(//cdn...) is correctly flagged (fix 1 false-negative)', async () => {
   const code = `

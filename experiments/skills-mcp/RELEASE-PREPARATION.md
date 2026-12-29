@@ -27,8 +27,8 @@ Artifacts live under `dist/marketplace-v2/` at the repository root:
 
 | Artifact | Content | Skills policy |
 | --- | --- | --- |
-| ui-craft-mcp-1.0.0-rc.1.tgz | npm-shaped, self-contained server, icons, catalog and licenses | Eight tools by default; 64 catalog skills opt-in |
-| ui-craft-mcp-only-1.0.0-rc.1.zip | Standalone runtime and example configuration | Example enables catalog; do not install alongside native skills |
+| ui-craft-mcp-1.0.1-rc.1.tgz | npm-shaped, self-contained server, icons, catalog and licenses | Eight tools by default; 64 catalog skills opt-in |
+| ui-craft-mcp-only-1.0.1-rc.1.zip | Standalone runtime and example configuration | Example enables catalog; do not install alongside native skills |
 | ui-craft-claude-code-1.1.0-rc.1.zip | Full Claude Code plugin, existing commands/agents/hook plus bundled server | Native skills retained; MCP skills disabled |
 | ui-craft-cursor-1.1.0-rc.1.zip | Cursor plugin, existing commands/agents/rules/hook plus bundled server | Native skills retained; MCP skills disabled |
 | ui-craft-openai-1.1.0-rc.1.zip | Portable ChatGPT/Codex desktop plugin, 29 native skills, no hooks | MCP skills disabled |
@@ -42,8 +42,9 @@ Approval must remove these guards as part of explicit promotion, not packaging.
 This describes the staged ZIPs. Git-backed marketplace installs are different:
 ignored `server/dist` output will not exist in a GitHub checkout. Inactive
 `promotion/` overlays therefore prepare the future stable npm pin for the root
-Claude/Cursor manifests and Registry metadata. Do not apply them before npm
-1.0.0 is published and verified. CLI mirrors/install assets and canonical
+Claude/Cursor manifests and Registry metadata. Do not apply them before the
+stable target (`ui-craft-mcp@1.0.1`) is published and verified on npm.
+CLI mirrors/install assets and canonical
 packaging scripts still require coordinated promotion; no current pin changes.
 
 ## Platform behavior

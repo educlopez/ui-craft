@@ -4,23 +4,30 @@ const spaces = (text) => text.replace(/[^\r\n]/g, ' ');
 function declarationEnd(source, start) {
   const stack = [];
   let quote = '';
+  let comment = false;
   for (let i = start; i < source.length; i++) {
     const c = source[i];
+    // HTML closes a raw-text style element even in malformed CSS strings/comments.
+    if (c === '<' && /^<\/style[\s>]/i.test(source.slice(i, i + 8))) return i;
+    if (comment) {
+      if (source.startsWith('*/', i)) { comment = false; i++; }
+      continue;
+    }
     if (c === '\\') { i++; continue; }
     if (quote) {
-      if (c === quote) quote = '';
+      if (c === quote || c === '\n' || c === '\r') quote = '';
       continue;
     }
     if (c === '"' || c === "'") { quote = c; continue; }
     if (source.startsWith('/*', i)) {
-      const end = source.indexOf('*/', i + 2);
-      if (end === -1) return source.length;
-      i = end + 1;
+      comment = true;
+      i++;
       continue;
     }
     if ('([{'.includes(c)) stack.push(c);
     else if (stack.length && ')]}'.includes(c)) stack.pop();
-    else if (!stack.length && ';}<>'.includes(c)) return i;
+    else if (!stack.length && (';}'.includes(c) ||
+      (c === '<' && /^<\/?[a-z!]/i.test(source.slice(i, i + 3))))) return i;
   }
   return source.length;
 }
@@ -47,7 +54,7 @@ function maskThemeContent(tag) {
 export function maskTokenDefinitions(source, inlineStyle = false) {
   // Consume comments and quoted strings as units; a token-like substring in
   // one must not hide an ordinary declaration that follows it.
-  const parts = /(?:^|[{;])(?:\s|\/\*(?:[^*]|\*(?!\/))*\*\/)*(--[\w\u0080-\uFFFF-]+(?:\s|\/\*(?:[^*]|\*(?!\/))*\*\/)*:)|\/\*[\s\S]*?(?:\*\/|$)|<meta\b(?=[\s/>])(?:[^"'<>]|"[^"]*"|'[^']*')*>|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/gim;
+  const parts = /(?:^|[{;])(?:[^\S\r\n]|\/\*(?:[^*]|\*(?!\/))*\*\/)*(--[\w\u0080-\uFFFF-]+(?:\s|\/\*(?:[^*]|\*(?!\/))*\*\/)*:)|\/\*[\s\S]*?(?:\*\/|$)|<meta\b(?=[\s/>])(?:[^"'<>]|"[^"]*"|'[^']*')*>|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/gim;
   let out = '', cursor = 0, match;
   while ((match = parts.exec(source))) {
     const [text, definition] = match;

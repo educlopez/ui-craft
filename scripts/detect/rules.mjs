@@ -97,6 +97,45 @@ export function enclosingBlock(ctx, maxLines = 40) {
   return lines.slice(start, end + 1).join("\n");
 }
 
+/** Read the end of a markup tag, leaving JSX expressions opaque to the attribute reader. */
+function readFormTag(content, start) {
+  let attrs = "", quote = "", depth = 0, expressionStart = 0, last = start;
+  for (let i = start; i < content.length; i++) {
+    const c = content[i];
+    if (quote) {
+      if (c === "\\" && depth) i++;
+      else if (c === quote) quote = "";
+      continue;
+    }
+    if (c === '"' || c === "'" || (depth && c === "\x60")) { quote = c; continue; }
+    if (depth && content.startsWith("/*", i)) {
+      const end = content.indexOf("*/", i + 2);
+      if (end === -1) return null;
+      i = end + 1;
+      continue;
+    }
+    if (depth && content.startsWith("//", i)) {
+      const end = content.indexOf("\n", i + 2);
+      if (end === -1) return null;
+      i = end;
+      continue;
+    }
+    if (c === "{") {
+      if (!depth) expressionStart = i;
+      depth++;
+    } else if (c === "}" && depth) {
+      if (--depth === 0) {
+        const expression = content.slice(expressionStart + 1, i);
+        attrs += content.slice(last, expressionStart) + (/^\s*\.\.\./.test(expression) ? "{...}" : "{}");
+        last = i + 1;
+      }
+    } else if (!depth && c === ">") {
+      return { attrs: attrs + content.slice(last, i), end: i + 1 };
+    } else if (!depth && c === "<") return null;
+  }
+  return null;
+}
+
 /** A selector that names itself as the counter-example rather than the intent. */
 const DEMO_SELECTOR = /(?:^|[\s.#[="'-])(?:slop|bad|before|dont|do-not|anti-?pattern|worse|naive|unstyled)(?:[\s.#\]="'-]|$)/i;
 
@@ -417,7 +456,10 @@ export const rules = [
     scope: "line",
     match(line) {
       // Utility order is not semantic. Keep each element and variant separate.
-      for (const [, , classes] of line.matchAll(/\sclass(?:Name)?\s*=\s*(["'])(.*?)\1/g)) {
+      const literals = /\sclass(?:Name)?\s*=\s*(?:\{\s*(["'\x60])((?:\\.|(?!\1).)*)\1\s*\}|(["'])((?:\\.|(?!\3).)*)\3)/g;
+      for (const [source, , expression, , literal] of line.matchAll(literals)) {
+        const classes = expression ?? literal;
+        if (classes.includes("${")) continue; // Interpolations are not a static class list.
         const variants = new Map();
         for (const token of classes.split(/\s+/)) {
           const colon = token.lastIndexOf(":");
@@ -425,12 +467,12 @@ export const rules = [
           const utility = token.slice(colon + 1);
           const group = variants.get(variant) ?? {};
           if (/^bg-(?:gradient|linear)-to-(?:[tblr]|[tb][lr])$/.test(utility)) group.direction = token;
-          if (/^from-(?:purple|violet|fuchsia|indigo)-\d+$/.test(utility)) group.from = token;
-          if (/^to-(?:cyan|sky|blue|teal)-\d+$/.test(utility)) group.to = token;
+          if (/^from-(?:purple|violet|fuchsia|indigo)-\d+(?:\/(?:\d+|\[[^\]]+\]))?$/.test(utility)) group.from = token;
+          if (/^to-(?:cyan|sky|blue|teal)-\d+(?:\/(?:\d+|\[[^\]]+\]))?$/.test(utility)) group.to = token;
           variants.set(variant, group);
         }
         for (const { direction, from, to } of variants.values()) {
-          if (direction && from && to) return { snippet: [direction, from, to].join(" ") };
+          if (direction && from && to) return { snippet: source.trimStart() };
         }
       }
 
@@ -1007,22 +1049,26 @@ export const rules = [
     matchFile(content, lines, ctx) {
       if (!/\bplaceholder\s*=/i.test(content)) return [];
       // Only resolve literal relationships. JSX expressions are not evaluated.
-      const tags = /<(\/?)(label|input|textarea|button|meter|output|progress|select)(?=[\s/>])((?:"[^"]*"|'[^']*'|\{[^{}]*\}|[^"'<>{}])*)>/gi;
+      const tags = /<(\/?)(label|input|textarea|button|meter|output|progress|select)(?=[\s/>])/gi;
       const targets = new Set();
       const wrappers = [];
       const fields = [];
-      let unknownTarget = false;
       let lineIdx = 0;
       let lineStart = 0;
       let newline = content.indexOf("\n");
-      for (const match of content.matchAll(tags)) {
+      let match;
+      while ((match = tags.exec(content))) {
         while (newline !== -1 && newline < match.index) {
           lineStart = newline + 1;
           lineIdx++;
           newline = content.indexOf("\n", lineStart);
         }
         if (insideComment(ctx, lineIdx, match.index - lineStart)) continue;
-        const [, closing, rawName, rawAttrs] = match;
+        const [, closing, rawName] = match;
+        const tag = readFormTag(content, tags.lastIndex);
+        if (!tag) continue;
+        tags.lastIndex = tag.end;
+        const rawAttrs = tag.attrs;
         const name = rawName.toLowerCase();
         if (closing) {
           if (name === "label") wrappers.pop();
@@ -1036,8 +1082,7 @@ export const rules = [
         if (name === "label") {
           const target = attrs.has("for") ? attrs.get("for") : attrs.get("htmlfor");
           if (target) targets.add(target);
-          if (target === null) unknownTarget = true;
-          if (!/\/\s*$/.test(rawAttrs)) wrappers.push({ implicit: target === undefined, used: false });
+          if (!/\/\s*$/.test(rawAttrs)) wrappers.push({ implicit: target === undefined || target === null, used: false });
           continue;
         }
         const type = attrs.get("type")?.toLowerCase();
@@ -1050,11 +1095,11 @@ export const rules = [
         if (wrapped || attrs.has("aria-label") || attrs.has("aria-labelledby")) continue;
         const id = attrs.get("id");
         if (id === null || /\{\s*\.\.\./.test(rawAttrs)) continue;
-        const snippet = match[0].split(/\r?\n/, 1)[0].slice(0, 100);
+        const snippet = content.slice(match.index, tag.end).split(/\r?\n/, 1)[0].slice(0, 100);
         if (isDisplayedNotApplied(lines[lineIdx], snippet, { ...ctx, lineIdx })) continue;
         fields.push({ line: lineIdx + 1, snippet, id });
       }
-      return fields.filter(({ id }) => !id || (!unknownTarget && !targets.has(id)))
+      return fields.filter(({ id }) => !id || !targets.has(id))
         .map(({ line, snippet }) => ({ line, snippet }));
     },
   },
