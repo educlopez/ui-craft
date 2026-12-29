@@ -1,7 +1,7 @@
 {
   "name": "ui-craft-mcp",
   "mcpName": "io.github.educlopez/ui-craft",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "ui-craft MCP server — deterministic design-quality gate (anti-slop, tokens, acceptance-bar, score)",
   "type": "module",
   "repository": {

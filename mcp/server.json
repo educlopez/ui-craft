@@ -3,7 +3,7 @@
   "name": "io.github.educlopez/ui-craft",
   "title": "UI Craft",
   "description": "UI quality checks: anti-slop, accessibility, design tokens, scoring and workflow routing.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "repository": {
     "url": "https://github.com/educlopez/ui-craft",
     "source": "github"
@@ -12,7 +12,7 @@
     {
       "registryType": "npm",
       "identifier": "ui-craft-mcp",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "transport": {
         "type": "stdio"
       },

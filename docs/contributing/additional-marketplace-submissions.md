@@ -41,7 +41,7 @@ nr check:pin-published
 Output: `dist/ui-craft-gemini-1.0.0/`. Builder refuses to overwrite an existing
 directory. It never writes to the user's home, starts Gemini, installs a plugin,
 accepts consent, publishes npm, or contacts a directory. Requires Node 20+ for
-the pinned MCP server; `ui-craft-mcp@1.0.0` was independently confirmed on npm.
+the pinned MCP server; `ui-craft-mcp@1.0.1` was independently confirmed on npm.
 `UI_CRAFT_MCP_SKILLS=0` prevents duplicate MCP/native skills.
 
 Publish only the generated directory, not the source-repo root. Do not add a
