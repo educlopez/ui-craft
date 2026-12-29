@@ -97,8 +97,29 @@ export function enclosingBlock(ctx, maxLines = 40) {
   return lines.slice(start, end + 1).join("\n");
 }
 
+const REGEXP_PREFIX_KEYWORDS = new Set(["return", "throw", "case", "yield", "await", "typeof", "void", "delete"]);
+function regexpCanStart(content, slash) {
+  let prev = slash - 1;
+  while (/\s/.test(content[prev] ?? "")) prev--;
+  const c = content[prev];
+  if (!c) return true;
+  if (c === "!") {
+    let left = prev - 1;
+    while (/\s/.test(content[left] ?? "")) left--;
+    // TypeScript non-null assertions end an expression, as opposed to unary !.
+    return !/[\w$\])}'"\x60]/.test(content[left] ?? "");
+  }
+  if ("(=:[,?&|{;>".includes(c)) return true;
+  if (!/[\w$]/.test(c)) return false;
+  let start = prev;
+  while (/[\w$]/.test(content[start - 1] ?? "")) start--;
+  let before = start - 1;
+  while (/\s/.test(content[before] ?? "")) before--;
+  return content[before] !== "." && REGEXP_PREFIX_KEYWORDS.has(content.slice(start, prev + 1));
+}
+
 /** Read the end of a markup tag, leaving JSX expressions opaque to the attribute reader. */
-function readFormTag(content, start, incomplete) {
+function readFormTag(content, start, recovery) {
   const braces = [];
   let attrs = "", quote = "", last = start;
   for (let i = start; i < content.length; i++) {
@@ -122,25 +143,27 @@ function readFormTag(content, start, incomplete) {
       i = end;
       continue;
     }
-    if (depth && c === "/") {
-      // A slash after an expression prefix can open a JS regexp, not a string
-      // or comment. Treat quotes and braces inside it as ordinary characters.
-      let prev = i - 1;
-      while (/\s/.test(content[prev] ?? "")) prev--;
-      if (content[prev] && "(=:[,!?&|{;>".includes(content[prev])) {
-        const opening = i;
-        let inClass = false;
-        for (let end = i + 1; end < content.length && !/[\r\n]/.test(content[end]); end++) {
-          if (content[end] === "\\") end++;
-          else if (content[end] === "[") inClass = true;
-          else if (content[end] === "]") inClass = false;
-          else if (content[end] === "/" && !inClass) { i = end; break; }
-        }
-        if (i !== opening) continue;
+    if (depth && c === "/" && regexpCanStart(content, i)) {
+      // Ignore quotes and braces inside regexp literals. A regexp cannot
+      // continue past an unescaped line break; remember failed spans.
+      if (i >= recovery.badRegexpStart && i < recovery.badRegexpEnd) break;
+      let end = i + 1, inClass = false;
+      for (; end < content.length && !/[\r\n]/.test(content[end]); end++) {
+        if (content[end] === "\\" && !/[\r\n]/.test(content[end + 1] ?? "")) end++;
+        else if (content[end] === "[") inClass = true;
+        else if (content[end] === "]") inClass = false;
+        else if (content[end] === "/" && !inClass) break;
       }
+      if (content[end] !== "/") {
+        recovery.badRegexpStart = i;
+        recovery.badRegexpEnd = end;
+        break;
+      }
+      i = end;
+      continue;
     }
     if (c === "{") {
-      if (incomplete.has(i)) break;
+      if (recovery.incomplete.has(i)) break;
       braces.push(i);
     } else if (c === "}" && depth) {
       const expressionStart = braces.pop();
@@ -155,7 +178,7 @@ function readFormTag(content, start, incomplete) {
   }
   // Later tag candidates may begin inside an unterminated expression. Reuse
   // the failed brace positions rather than scanning to EOF for each candidate.
-  for (const opening of braces) incomplete.add(opening);
+  for (const opening of braces) recovery.incomplete.add(opening);
   return null;
 }
 
@@ -1076,7 +1099,7 @@ export const rules = [
       const targets = new Set();
       const wrappers = [];
       const fields = [];
-      const incomplete = new Set();
+      const recovery = { incomplete: new Set(), badRegexpStart: -1, badRegexpEnd: -1 };
       let lineIdx = 0;
       let lineStart = 0;
       let newline = content.indexOf("\n");
@@ -1089,7 +1112,7 @@ export const rules = [
         }
         if (insideComment(ctx, lineIdx, match.index - lineStart)) continue;
         const [, closing, rawName] = match;
-        const tag = readFormTag(content, tags.lastIndex, incomplete);
+        const tag = readFormTag(content, tags.lastIndex, recovery);
         if (!tag) continue;
         tags.lastIndex = tag.end;
         const rawAttrs = tag.attrs;
