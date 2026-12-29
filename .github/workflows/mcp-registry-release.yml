@@ -1,0 +1,85 @@
+name: MCP Registry release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact version already published on npm and pinned in mcp/server.json
+        type: string
+        required: true
+      publish:
+        description: Publish to the official MCP Registry (unchecked runs read-only checks)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mcp-registry-release
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require main in the source repository
+        env:
+          SOURCE: ${{ github.repository }}
+          REF: ${{ github.ref }}
+        run: |
+          if [[ "$SOURCE" != educlopez/ui-craft || "$REF" != refs/heads/main ]]; then
+            echo 'Run this workflow from educlopez/ui-craft main.'
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.14.0'
+      - name: Verify the npm package and pending Registry version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          node --test scripts/check-mcp-registry-release.test.mjs
+          node scripts/check-mcp-registry-release.mjs "$VERSION"
+
+  publish:
+    if: inputs.publish && github.repository == 'educlopez/ui-craft' && github.ref == 'refs/heads/main'
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.14.0'
+      - name: Download checksum-pinned official publisher
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --location --silent --show-error --max-time 120 https://github.com/modelcontextprotocol/registry/releases/download/v1.8.17/mcp-publisher_linux_amd64.tar.gz -o publisher.tar.gz
+          echo '4fbfe8236becd291a7a37b3e2cd7d5a6171ecf25c62a47f4fe92ef9b92007f9b  publisher.tar.gz' | sha256sum --check
+          tar --extract --gzip --file publisher.tar.gz --no-same-owner --no-same-permissions mcp-publisher
+          chmod +x mcp-publisher
+      - name: Recheck and publish only the Registry descriptor
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          node scripts/check-mcp-registry-release.mjs "$VERSION"
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc --registry=https://registry.modelcontextprotocol.io
+          "$RUNNER_TEMP/mcp-publisher" publish mcp/server.json
+      - name: Verify the public Registry version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: node scripts/check-mcp-registry-release.mjs "$VERSION" --published
+      - name: Remove temporary Registry credentials
+        if: always()
+        run: |
+          if [[ -x "$RUNNER_TEMP/mcp-publisher" ]]; then "$RUNNER_TEMP/mcp-publisher" logout; fi
