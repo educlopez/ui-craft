@@ -17,7 +17,7 @@ export const CHANNELS = Object.freeze({
   "community-directory": "Compare copied components and metadata with the existing listing; update only if stale and authorized, then check security scan/publication.",
   openai: "Build a new complete versioned stable ZIP for changed bundled content; update the existing plugin only with authorization. Respect active reviews and local-MCP eligibility.",
   "npm-mcp": "Publish a new immutable MCP version only with authorization; verify npm before promoting public pins or dependent releases.",
-  "mcp-registry": "After npm, publish matching unique Registry metadata via the existing MCP release workflow; verify the public descriptor.",
+  "mcp-registry": "Publish matching unique Registry metadata only with authorization. If npm already has the version, use the Registry-only workflow and verify the public descriptor.",
   "npm-detector": "Publish a new detector version only with authorization; verify npm independently of the MCP release.",
   cli: "Review embedded assets and exact MCP pins; release the CLI separately after its dependencies exist.",
   "gemini-extension": "Rebuild the isolated Gemini package; bump its manifest for changed releases. Verify npm before shipping its pin. Publishing a dedicated distribution repository and gallery topic requires authorization; do not install the multi-client repository root.",
@@ -44,6 +44,7 @@ const RULES = [
   [/^cli\//, ["cli"]],
   [/^package\.json$/, [...RUNTIME, "npm-detector"]],
   [/^\.github\/workflows\/npm-release\.yml$/, ["npm-mcp", "npm-detector", "mcp-registry"]],
+  [/^(?:\.github\/workflows\/mcp-registry-release\.yml|scripts\/check-mcp-registry-release\.mjs)$/, ["mcp-registry"]],
   [/^\.github\/workflows\/(cli-release|release)\.yml$|^\.goreleaser\.yaml$/, ["cli"]],
 ]
 

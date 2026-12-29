@@ -37,6 +37,7 @@ test("fold class source data affects the generated Claude reference, unlike othe
 })
 
 test("channel-specific manifests and builders remain separate", () => {
+  assert.deepEqual(ids([".github/workflows/mcp-registry-release.yml", "scripts/check-mcp-registry-release.mjs"]), ["mcp-registry"])
   assert.deepEqual(ids(["plugins/gemini/gemini-extension.json", "scripts/package-gemini-extension.mjs"]), ["gemini-extension"])
   assert.deepEqual(ids(["scripts/package-claude-directory.py"]), ["claude-directory-skills"])
   assert.deepEqual(ids([".codex-plugin/plugin.json"]), ["openai"])
