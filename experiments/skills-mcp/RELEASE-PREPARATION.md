@@ -43,7 +43,7 @@ This describes the staged ZIPs. Git-backed marketplace installs are different:
 ignored `server/dist` output will not exist in a GitHub checkout. Inactive
 `promotion/` overlays therefore prepare the future stable npm pin for the root
 Claude/Cursor manifests and Registry metadata. Do not apply them before the
-stable target (`ui-craft-mcp@1.0.1`) is published and verified on npm.
+stable target of 1.0.1 for MCP is published and verified on npm.
 CLI mirrors/install assets and canonical
 packaging scripts still require coordinated promotion; no current pin changes.
 
