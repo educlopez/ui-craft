@@ -98,10 +98,12 @@ export function enclosingBlock(ctx, maxLines = 40) {
 }
 
 /** Read the end of a markup tag, leaving JSX expressions opaque to the attribute reader. */
-function readFormTag(content, start) {
-  let attrs = "", quote = "", depth = 0, expressionStart = 0, last = start;
+function readFormTag(content, start, incomplete) {
+  const braces = [];
+  let attrs = "", quote = "", last = start;
   for (let i = start; i < content.length; i++) {
     const c = content[i];
+    const depth = braces.length;
     if (quote) {
       if (c === "\\" && depth) i++;
       else if (c === quote) quote = "";
@@ -110,21 +112,39 @@ function readFormTag(content, start) {
     if (c === '"' || c === "'" || (depth && c === "\x60")) { quote = c; continue; }
     if (depth && content.startsWith("/*", i)) {
       const end = content.indexOf("*/", i + 2);
-      if (end === -1) return null;
+      if (end === -1) break;
       i = end + 1;
       continue;
     }
     if (depth && content.startsWith("//", i)) {
       const end = content.indexOf("\n", i + 2);
-      if (end === -1) return null;
+      if (end === -1) break;
       i = end;
       continue;
     }
+    if (depth && c === "/") {
+      // A slash after an expression prefix can open a JS regexp, not a string
+      // or comment. Treat quotes and braces inside it as ordinary characters.
+      let prev = i - 1;
+      while (/\s/.test(content[prev] ?? "")) prev--;
+      if (content[prev] && "(=:[,!?&|{;>".includes(content[prev])) {
+        const opening = i;
+        let inClass = false;
+        for (let end = i + 1; end < content.length && !/[\r\n]/.test(content[end]); end++) {
+          if (content[end] === "\\") end++;
+          else if (content[end] === "[") inClass = true;
+          else if (content[end] === "]") inClass = false;
+          else if (content[end] === "/" && !inClass) { i = end; break; }
+        }
+        if (i !== opening) continue;
+      }
+    }
     if (c === "{") {
-      if (!depth) expressionStart = i;
-      depth++;
+      if (incomplete.has(i)) break;
+      braces.push(i);
     } else if (c === "}" && depth) {
-      if (--depth === 0) {
+      const expressionStart = braces.pop();
+      if (!braces.length) {
         const expression = content.slice(expressionStart + 1, i);
         attrs += content.slice(last, expressionStart) + (/^\s*\.\.\./.test(expression) ? "{...}" : "{}");
         last = i + 1;
@@ -133,6 +153,9 @@ function readFormTag(content, start) {
       return { attrs: attrs + content.slice(last, i), end: i + 1 };
     } else if (!depth && c === "<") return null;
   }
+  // Later tag candidates may begin inside an unterminated expression. Reuse
+  // the failed brace positions rather than scanning to EOF for each candidate.
+  for (const opening of braces) incomplete.add(opening);
   return null;
 }
 
@@ -456,7 +479,7 @@ export const rules = [
     scope: "line",
     match(line) {
       // Utility order is not semantic. Keep each element and variant separate.
-      const literals = /\sclass(?:Name)?\s*=\s*(?:\{\s*(["'\x60])((?:\\.|(?!\1).)*)\1\s*\}|(["'])((?:\\.|(?!\3).)*)\3)/g;
+      const literals = /\sclass(?:Name)?\s*=\s*(?:\{\s*(["'\x60])((?:\\.|(?!\1)[^\\])*)\1\s*\}|(["'])((?:\\.|(?!\3)[^\\])*)\3)/g;
       for (const [source, , expression, , literal] of line.matchAll(literals)) {
         const classes = expression ?? literal;
         if (classes.includes("${")) continue; // Interpolations are not a static class list.
@@ -464,7 +487,7 @@ export const rules = [
         for (const token of classes.split(/\s+/)) {
           const colon = token.lastIndexOf(":");
           const variant = token.slice(0, colon + 1);
-          const utility = token.slice(colon + 1);
+          const utility = token.slice(colon + 1).replace(/^!|!$/g, "");
           const group = variants.get(variant) ?? {};
           if (/^bg-(?:gradient|linear)-to-(?:[tblr]|[tb][lr])$/.test(utility)) group.direction = token;
           if (/^from-(?:purple|violet|fuchsia|indigo)-\d+(?:\/(?:\d+|\[[^\]]+\]))?$/.test(utility)) group.from = token;
@@ -1053,6 +1076,7 @@ export const rules = [
       const targets = new Set();
       const wrappers = [];
       const fields = [];
+      const incomplete = new Set();
       let lineIdx = 0;
       let lineStart = 0;
       let newline = content.indexOf("\n");
@@ -1065,7 +1089,7 @@ export const rules = [
         }
         if (insideComment(ctx, lineIdx, match.index - lineStart)) continue;
         const [, closing, rawName] = match;
-        const tag = readFormTag(content, tags.lastIndex);
+        const tag = readFormTag(content, tags.lastIndex, incomplete);
         if (!tag) continue;
         tags.lastIndex = tag.end;
         const rawAttrs = tag.attrs;

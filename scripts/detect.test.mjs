@@ -33,6 +33,9 @@ test("gradient detection handles Tailwind v3/v4, utility order and matching vari
   assert.ok(found('<div className={"bg-gradient-to-r from-purple-500 to-cyan-500"} />'));
   assert.ok(found('<div className={' + String.fromCharCode(96) + 'bg-gradient-to-r from-purple-500 to-cyan-500' + String.fromCharCode(96) + '} />'));
   assert.ok(found('<div class="bg-gradient-to-r from-purple-500/60 to-cyan-500/50" />'));
+  assert.ok(found('<div class="bg-gradient-to-r from-purple-500 to-cyan-500!" />'));
+  assert.ok(found('<div class="!bg-linear-to-r from-purple-500 !to-cyan-500" />'));
+  assert.ok(!found('<div className={"' + 'p-2\\n'.repeat(64) + '" + extra} />'));
   assert.ok(!found('<code><div class="bg-gradient-to-r from-purple-500 via-pink-500 to-cyan-500"></div></code>'));
   assert.ok(!found('<div><!-- <i class="bg-gradient-to-r from-purple-500 via-pink-500 to-cyan-500"></i> --></div>'));
   assert.ok(!found('<div class="bg-linear-to-r from-purple-500 dark:to-cyan-500" />'));
@@ -501,7 +504,9 @@ test("forms/placeholder-as-label checks the actual label association", () => {
   assert.deepEqual(findings('<label htmlFor={otherId}>Other</label>\n<input id="email" placeholder="Email" />', 'form.tsx'), [2]);
   assert.deepEqual(findings('<input placeholder="Email" style={{ width: 100 }} />', 'form.tsx'), [1]);
   assert.deepEqual(findings('<input onChange={() => { update({ value: "}" }); }} placeholder="Email" />', 'form.tsx'), [1]);
+  assert.deepEqual(findings("<input placeholder=\"Email\" onChange={e => update(e.target.value.replace(/'/g, \"\"))} />", 'form.tsx'), [1]);
   assert.deepEqual(findings('<label style={{ display: "block" }}>Email <input placeholder="Email" /></label>', 'form.tsx'), []);
+  assert.deepEqual(findings('<input x={\n'.repeat(2000) + '<input placeholder="Email" />', 'form.tsx'), [2001]);
   assert.deepEqual(findings('<input aria-label="Email" placeholder="Email">'), []);
   assert.deepEqual(findings('<input aria-labelledby="email-caption" placeholder="Email"><span id="email-caption">Email</span>'), []);
   assert.deepEqual(findings('<input placeholder="Email"\n type="hidden">'), []);
