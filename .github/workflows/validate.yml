@@ -1,7 +1,8 @@
 name: Validate
 
-# Canonical repository gate. Runs the complete Node, MCP, and Go verification
+# Canonical repository gate. Runs the general Node, MCP, and Go verification
 # matrix, including detector URL fixtures that bind to the runner's loopback.
+# Claude Directory edition parity runs in validate-claude-directory.yml.
 
 on:
   push:

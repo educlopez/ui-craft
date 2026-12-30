@@ -4,12 +4,12 @@ Outcome recipe for authentication surfaces. Small surface, zero tolerance: auth 
 
 **Load [craft-intent.md](craft-intent.md)** — apply product-surface patterns (§4), default **DESIGN_VARIANCE 4**, pick one **signature bet** from craft-intent §3 auth list in the Craft Read before Step 1.
 
-## Step 0 — Four inputs (defaults if unanswered)
+## Step 0 — Inputs (reuse established decisions)
 
 | Input | Options | Default |
 |---|---|---|
 | Brand surface | product has marketing presence worth showing / pure utility app | marketing presence |
-| Auth methods | SSO-first (Google/GitHub/SAML) / email-first / both | both, SSO on top |
+| Auth methods | The providers and methods specified by the user or present in the project | No inferred provider. Ask if methods are unknown and needed for the screen. |
 | Theme | preset from [themes.md](themes.md) or existing brand tokens | brand tokens if present, else **Graphite** |
 | Variance | DESIGN_VARIANCE 1-10 | 4 |
 | Signature bet | one from [craft-intent.md](craft-intent.md) §3 auth list | panel proof asset (metric + sparkline) or trust footer line |

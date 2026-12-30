@@ -27,6 +27,13 @@ Do not begin the review until visuals are captured or provided. State this expli
 
 If the user declines to provide screenshots, run a code-only pass and clearly mark the report `[CODE-ONLY REVIEW — visual issues not assessed]` at the top so the limitation is explicit.
 
+**When asked to compare a change**, use the same rendered route, viewport, state and
+data on both baselines where possible. Record each explicit requirement and its source
+(brief, ticket, spec or existing behavior), the before/after observation, and the
+matching screenshot or browser evidence. Separate fixed, new and unchanged defects.
+If either side lacks comparable evidence, mark it **not verified** rather than
+calling it a regression or treating a clean source scan as a visual pass.
+
 **Note:** audit is knob-agnostic — accessibility and performance are not tunable.
 
 **Scope (non-negotiable checks):**

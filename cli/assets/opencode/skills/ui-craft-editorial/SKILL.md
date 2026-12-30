@@ -16,7 +16,7 @@ Pre-committed editorial style: magazine, long-form, content-first. Typography ca
 - **MOTION_INTENSITY = 4** — reading-aware: fade on reveal, link hovers, no entrance stagger.
 - **VISUAL_DENSITY = 3** — wide reading column, generous vertical rhythm, 1 item per row for features.
 
-Do not re-ask these in Discovery. Confirm accent + serif/sans pairing only.
+Use these as defaults for this variant. Reuse the established accent and type pairing; ask only when the task actually requires choosing new ones.
 
 ## Style anchors
 

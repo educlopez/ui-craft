@@ -16,7 +16,7 @@ Pre-committed minimal style: editorial clean, Linear / Notion / Vercel. Whitespa
 - **MOTION_INTENSITY = 3** — hover + modal enter/exit only. No scroll reveals, no page transitions, no stagger.
 - **VISUAL_DENSITY = 2** — whitespace-heavy, 1-2 items per row, generous gutters.
 
-Do not re-ask these in Discovery. Skip straight to accent + font confirmation if ambiguous.
+Use these as defaults for this variant. Reuse existing accent and font decisions; ask only when the task actually requires choosing new ones.
 
 ## Style anchors
 

@@ -14,7 +14,7 @@ Pre-committed dense style: data-first, keyboard-first, operator tools. Bloomberg
 - **MOTION_INTENSITY = 3** — micro-only. Row hover, row active tint, inline confirm. No scroll reveals in table areas.
 - **VISUAL_DENSITY = 9** — tight 4/8px grid; whitespace earns its place.
 
-Do not re-ask these in Discovery. Confirm brand accent + dark/light preference only.
+Use these as defaults for this variant. Reuse the established accent and theme; ask only when the task actually requires choosing new ones.
 
 ## Style anchors
 

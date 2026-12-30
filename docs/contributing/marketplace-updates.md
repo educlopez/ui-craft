@@ -81,9 +81,14 @@ actual generated package diff before deciding that a channel is unaffected.
 2. Prepare approved edition changes, version bumps, mirrors and release notes.
    In particular, `experiments/skills-mcp/release-config.mjs` controls stable
    staging versions; do not reuse an immutable version with changed bytes.
-3. Run relevant package checks and `nr verify`. For the Claude edition, use
-   `python3 scripts/package-claude-directory.py --check` after authorized
-   regeneration. For stable bundles, use the existing release pipeline documented
+3. Run relevant package checks and `nr verify`. Claude Directory edition parity
+   is separate from the general gate. Its read-only edition check is
+   `python3 scripts/package-claude-directory.py --check`; after authorized
+   regeneration, run the full channel suite with
+   `nr verify --suite=claude-directory-package`. The dedicated workflow runs
+   on changes to the edition, builder or tests, or on an explicit dispatch.
+   A general pass does not validate or authorize a Claude Directory release.
+   For stable bundles, use the existing release pipeline documented
    in `experiments/skills-mcp/RELEASE-PREPARATION.md`; its earlier RC observations
    are historical, not the current publication state.
 4. Obtain explicit authorization for external actions. For MCP, the authorized

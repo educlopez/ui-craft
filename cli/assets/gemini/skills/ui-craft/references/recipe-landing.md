@@ -12,9 +12,9 @@ Outcome recipe for marketing landing pages — composition, section grammar, and
 
 | Input | Options | Default |
 |---|---|---|
-| What exists to show | live product (screenshots possible) / pre-launch (no product yet) / sales-led service | live product |
+| What exists to show | live product (screenshots possible) / pre-launch (no product yet) / sales-led service | Use available evidence; do not assume there is a live product. |
 | Theme | a preset from [themes.md](themes.md) or existing brand tokens | brand tokens if present, else **Graphite** |
-| One conversion action | trial signup / demo request / waitlist / purchase | trial signup |
+| One conversion action | trial signup / demo request / waitlist / purchase | Use the requested or existing action. Ask before adding an unspecified conversion flow. |
 | Variance | DESIGN_VARIANCE 1-10 | 7 (6 if pre-launch / waitlist only) |
 | Signature bet | one from [craft-intent.md](craft-intent.md) §3 marketing list | hero crop or floating proof card |
 
@@ -100,6 +100,7 @@ Order, each answering ONE question; spacing 80-160px between majors, varied:
 
 ## Acceptance bar — publishable without retouching?
 
+- [ ] Preserve required headline, CTA and confirmation text. Follow the CTA to its target. If the brief requires an Email field, use `<label for="email">Email</label>` with a matching `<input id="email" type="email">`; a placeholder is not a label. For a demo that must not navigate, handle the form's `submit` event, call `preventDefault()`, and reveal the exact requested confirmation inline only after valid submission. At desktop and mobile, find the field by its label, submit, and verify that the confirmation becomes visible and the URL does not change.
 - [ ] Squint test on the hero: H1 → primary CTA, in that order; nothing competes
 - [ ] One conversion action; every section advances it
 - [ ] Product/visual cropped at fold or edge (scroll tease); no visual floating in dead air

@@ -82,12 +82,12 @@ Asymmetry is fine and often better — don't force center-everything.
 
 Mark each as **required** / **optional (why)** / **N/A**.
 
-**Step 5 — Open questions.** Do NOT start coding until these are answered. Default set:
+**Step 5 — Open questions.** Use this list to identify unresolved decisions, not as a form to send. Read the matching spec and project conventions first. Ask together only for missing decisions that change the proposed composition or behavior; mark the rest as sourced, assumed, or not applicable.
 
 - Accent color — brand-defined, or to be chosen? (See Discovery in `SKILL.md`.)
 - Typography — existing tokens, or new system? (Reference `typography.md`.)
 - Responsive breakpoints — what's the minimum supported width?
-- Stack — CSS only, or Motion / GSAP / Three.js? (Only load `stack.md` if the user opts in.)
+- Stack — reuse the existing approach; ask only if the proposal requires adding a library.
 - Data source — real API ready, or mock for shape?
 - Keyboard / a11y requirements — anything beyond the baseline from `accessibility.md`?
 

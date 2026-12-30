@@ -73,7 +73,7 @@ Mobile
 
 Asymmetry is fine and often better — don't force center-everything.
 
-**Step 4 — State list.** Enumerate the states this screen must handle. Point at [references/state-design.md](../skills/ui-craft/references/state-design.md) for the contracts.
+**Step 4 — State list.** Enumerate the states this screen must handle. Point at [references/state-design.md](../ui-craft/references/state-design.md) for the contracts.
 
 - **idle** — default state, data present.
 - **loading** — skeletons that mirror final layout, 200ms delay before showing.
@@ -86,12 +86,12 @@ Asymmetry is fine and often better — don't force center-everything.
 
 Mark each as **required** / **optional (why)** / **N/A**.
 
-**Step 5 — Open questions.** Do NOT start coding until these are answered. Default set:
+**Step 5 — Open questions.** Use this list to identify unresolved decisions, not as a form to send. Read the matching spec and project conventions first. Ask together only for missing decisions that change the proposed composition or behavior; mark the rest as sourced, assumed, or not applicable.
 
 - Accent color — brand-defined, or to be chosen? (See Discovery in `SKILL.md`.)
 - Typography — existing tokens, or new system? (Reference `typography.md`.)
 - Responsive breakpoints — what's the minimum supported width?
-- Stack — CSS only, or Motion / GSAP / Three.js? (Only load `stack.md` if the user opts in.)
+- Stack — reuse the existing approach; ask only if the proposal requires adding a library.
 - Data source — real API ready, or mock for shape?
 - Keyboard / a11y requirements — anything beyond the baseline from `accessibility.md`?
 
@@ -108,7 +108,7 @@ After printing all five steps, offer to write the output as a spec section:
 
 > "Write this shape to `.ui-craft/spec.md` as `## Surface: <name>`? (Persists the composition choice, layout, and acceptance bar for the build phase.)"
 
-- **User confirms →** format the output as a `## Surface: <name>` section following the template in `../skills/ui-craft/references/spec.md`, then write or append to `.ui-craft/spec.md`. Confirm in one line: "Written to `.ui-craft/spec.md` → `## Surface: <name>`."
+- **User confirms →** format the output as a `## Surface: <name>` section following the template in `../ui-craft/references/spec.md`, then write or append to `.ui-craft/spec.md`. Confirm in one line: "Written to `.ui-craft/spec.md` → `## Surface: <name>`."
 - **User declines →** do not write any file. The printed output stands. Note: "spec.md not written — the pipeline continues without a persisted acceptance bar."
 
 Print-only is the default when `/shape` is run standalone. Step 6 is the offer; it does not execute unless the user explicitly confirms.
