@@ -36,6 +36,10 @@ const SKILL_IDS = [
   "ui-craft-dense-dashboard",
 ]
 const COMMAND_HARNESSES = ["claude", "opencode"]
+const SHAPE_PEER_ROOTS = new Set([
+  ...["codex", "cursor", "gemini"].map((h) => join(ROOT, "cli/assets", h, "skills")),
+  join(ROOT, ".codex", "skills"),
+])
 
 let written = 0
 const skipped = []
@@ -138,7 +142,12 @@ if (existsSync(cmdDir)) {
         skipped.push(relative(ROOT, dst))
         continue
       }
-      writeIfChanged(dst, preamble + commandBody(raw))
+      let body = commandBody(raw)
+      if (name === "shape" && SHAPE_PEER_ROOTS.has(peerRoot)) {
+        // Native commands live next to skills/; these peers live inside skills/.
+        body = body.replace(/\.\.\/skills\/ui-craft\/references\/(state-design|spec)\.md\b/g, "../ui-craft/references/$1.md")
+      }
+      writeIfChanged(dst, preamble + body)
     }
   }
 }

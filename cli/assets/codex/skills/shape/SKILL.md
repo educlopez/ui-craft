@@ -73,7 +73,7 @@ Mobile
 
 Asymmetry is fine and often better — don't force center-everything.
 
-**Step 4 — State list.** Enumerate the states this screen must handle. Point at [references/state-design.md](../skills/ui-craft/references/state-design.md) for the contracts.
+**Step 4 — State list.** Enumerate the states this screen must handle. Point at [references/state-design.md](../ui-craft/references/state-design.md) for the contracts.
 
 - **idle** — default state, data present.
 - **loading** — skeletons that mirror final layout, 200ms delay before showing.
@@ -108,7 +108,7 @@ After printing all five steps, offer to write the output as a spec section:
 
 > "Write this shape to `.ui-craft/spec.md` as `## Surface: <name>`? (Persists the composition choice, layout, and acceptance bar for the build phase.)"
 
-- **User confirms →** format the output as a `## Surface: <name>` section following the template in `../skills/ui-craft/references/spec.md`, then write or append to `.ui-craft/spec.md`. Confirm in one line: "Written to `.ui-craft/spec.md` → `## Surface: <name>`."
+- **User confirms →** format the output as a `## Surface: <name>` section following the template in `../ui-craft/references/spec.md`, then write or append to `.ui-craft/spec.md`. Confirm in one line: "Written to `.ui-craft/spec.md` → `## Surface: <name>`."
 - **User declines →** do not write any file. The printed output stands. Note: "spec.md not written — the pipeline continues without a persisted acceptance bar."
 
 Print-only is the default when `/shape` is run standalone. Step 6 is the offer; it does not execute unless the user explicitly confirms.

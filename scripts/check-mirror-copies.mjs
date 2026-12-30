@@ -9,7 +9,7 @@
  *   - skills/ui-craft/ tree           ↔ repo-root harness mirrors (.codex, etc.)
  *
  * Peer command skills (.codex/skills/craft/SKILL.md etc.) are derived from commands/
- * with harness-specific frontmatter — not checked here. Update via canonical commands/.
+ * with harness-specific frontmatter. Only the CLI shape peer links are checked here.
  *
  * Exit 0 = all match. Exit 1 = drift detected.
  *
@@ -17,7 +17,7 @@
  */
 
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs"
-import { resolve, join, relative } from "node:path"
+import { resolve, join, relative, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url))
@@ -133,6 +133,24 @@ if (!existsSync(cmdDir)) {
           `commands→${harness}: stale mirror-only file ${relative(ROOT, join(dstDir, file))}`,
         )
       }
+    }
+  }
+}
+
+// Shape peers use sibling-relative reference paths, unlike native commands.
+for (const harness of ["codex", "cursor", "gemini"]) {
+  const skill = join(ROOT, "cli/assets", harness, "skills/shape/SKILL.md")
+  if (!existsSync(skill)) {
+    failures.push(`cli/${harness}/shape: peer skill missing`)
+    continue
+  }
+  const text = readFileSync(skill, "utf8")
+  for (const reference of ["state-design.md", "spec.md"]) {
+    const link = `../ui-craft/references/${reference}`
+    if (!text.includes(link) ||
+        text.includes(`../skills/ui-craft/references/${reference}`) ||
+        !existsSync(resolve(dirname(skill), link))) {
+      failures.push(`cli/${harness}/shape: broken peer reference ${reference}`)
     }
   }
 }
