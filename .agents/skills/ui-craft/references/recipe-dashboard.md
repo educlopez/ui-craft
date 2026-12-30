@@ -112,7 +112,7 @@ Token spine first, states before polish. Skipping ahead is how slop happens.
 
 Check the brief before visual polish. Explicit requirements override recipe defaults.
 
-- [ ] Compare exact metric values, row IDs and statuses with the source; do not substitute sample data. Find the filter by its accessible name, select each requested option, check the exact visible rows, then reset and verify all rows return.
+- [ ] If a data source is provided, compare exact metric values, row IDs and statuses; never replace them with sample data. Without a source, label any fixtures and note that live data was not verified. If filters are in scope, find them by accessible name, check the visible rows for the requested options, then reset and confirm the original rows return.
 
 - [ ] Squint test: eye lands on exactly ONE thing first (the hero)
 - [ ] One accent color, ≤5 placements in the viewport; everything else neutral

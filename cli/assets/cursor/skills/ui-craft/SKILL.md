@@ -45,7 +45,7 @@ Before building a complete surface, including a rebuild, state the intended dire
 
 > **Craft Read:** *[surface kind] for [audience], [product | marketing] language, [theme/accent hint], variance [N], signature bet: [choice].*
 
-Ground the signature in the brief, not in decoration. Keep explicit requirements and the surface recipe's acceptance criteria. Numeric knobs are optional controls, not discovery questions; defaults and thresholds are in [craft-intent.md](references/craft-intent.md).
+Ground the signature in the brief, not in decoration. Keep explicit requirements and the surface recipe's acceptance criteria. Numeric knobs are optional, not discovery questions. If a command needs them and neither the brief nor variant sets them, use `CRAFT_LEVEL=7` and `MOTION_INTENSITY=5`. See [craft-intent.md](references/craft-intent.md) for the full table.
 
 ## Core rules
 

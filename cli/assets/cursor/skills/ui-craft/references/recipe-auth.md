@@ -56,16 +56,16 @@ No panel, no story — speed is the design. Card 360-400px, generous vertical rh
 - Form column **360-400px**. Wider reads as a document; narrower cramps the SSO row.
 - **SSO buttons above email** when SSO is the dominant path — order by actual usage, not aesthetics. Equal visual weight between SSO providers (neutral outline buttons, real provider marks).
 - Divider is lowercase, quiet: "or with email" — not "OR" shouting in caps.
-- Labels above fields ([forms.md](forms.md)); "Forgot password?" inline with the password label, right-aligned — not buried under the button.
+- Labels above fields ([forms.md](forms.md)). For password-based flows, put "Forgot password?" inline with the password label, right-aligned — not buried under the button.
 - **No required asterisks** — every field on an auth form is required; single-purpose familiar forms skip marking entirely ([forms.md](forms.md)).
-- Password: show/hide toggle with `aria-label`. On sign-UP: live strength hint, validate-as-you-type with debounce; never a wall of "must contain" rules before the user types.
+- When passwords are used, provide a show/hide toggle with `aria-label`. On password sign-up, validate with debounce and show a strength hint instead of leading with a wall of rules.
 - Submit: full-width primary, verb label ("Sign in", "Create account") — the page's ONE accent-filled element. Stays enabled; validates on press ([forms.md](forms.md)).
 - Error state: message below the offending field + border, focus moved to it. Auth errors stay honest but unspecific where security demands ("Email or password doesn't match") — and actionable where it doesn't (rate-limit: say when to retry).
 - Cross-link the sibling flow ("New here? Start a free trial") — one line, after the submit.
 
 ## Step 3 — Sign-up deltas
 
-- Ask the minimum: email + password (+ name only if the product needs it day one). Every extra field measurably increases drop-off — enrich the profile later, in-product.
+- Ask only for fields required by the selected method: email and password for password sign-up, no password for a passwordless flow, and name only if needed on day one. Every extra field measurably increases drop-off — enrich the profile later, in-product.
 - State what happens next under the CTA ("We'll send a verification link").
 - Legal line (terms/privacy) in tertiary text under the CTA — present, quiet, real links.
 - Multi-step signup (workspace, invites): apply the multi-step contract from [forms.md](forms.md) — cost upfront, easy→hard, progress.
@@ -76,7 +76,7 @@ No panel, no story — speed is the design. Card 360-400px, generous vertical rh
 - [ ] Squint test: eye lands on the submit button; accent appears ONLY on submit + links
 - [ ] No saturated full-bleed brand panel; panel (if any) is tinted neutral with one proof asset
 - [ ] Form column 360-400px, labels above, no asterisks, divider lowercase
-- [ ] "Forgot password?" findable without scanning; sibling flow cross-linked
+- [ ] If password recovery is supported, "Forgot password?" is easy to find; cross-link the sibling flow when one exists
 - [ ] Submit enabled + validates on press; errors below fields, focus managed
 - [ ] Keyboard: tab order top-to-bottom, Enter submits, focus visible on every control
 - [ ] Trust signals present (compliance line or equivalent) and honest

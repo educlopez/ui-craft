@@ -1,6 +1,6 @@
 # Design Brief
 
-Defines the format of `.ui-craft/brief.md` — the durable artifact that anchors every design decision in this project. Read it first when working on any UI task. If it doesn't exist, run `/brief` to generate one. Every decision you make should be traceable to a principle in the brief.
+Defines the format of `.ui-craft/brief.md` — the durable artifact that anchors every design decision in this project. Use it when relevant. If it is absent, do not start a brief for a focused edit; run `/brief` when a durable design direction is needed. When a brief exists, ground design decisions in its principles.
 
 ---
 

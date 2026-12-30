@@ -7,12 +7,16 @@ on:
       - "plugins/claude-directory/**"
       - "scripts/package-claude-directory.py"
       - "scripts/package_claude_directory_test.py"
+      - "scripts/claude-directory/references/**"
+      - "scripts/fold/classes.mjs"
   push:
     branches: [main]
     paths:
       - "plugins/claude-directory/**"
       - "scripts/package-claude-directory.py"
       - "scripts/package_claude_directory_test.py"
+      - "scripts/claude-directory/references/**"
+      - "scripts/fold/classes.mjs"
   workflow_dispatch:
 
 permissions:

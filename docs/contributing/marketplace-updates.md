@@ -86,7 +86,8 @@ actual generated package diff before deciding that a channel is unaffected.
    `python3 scripts/package-claude-directory.py --check`; after authorized
    regeneration, run the full channel suite with
    `nr verify --suite=claude-directory-package`. The dedicated workflow runs
-   on changes to the edition, builder or tests, or on an explicit dispatch.
+   on changes to the edition, builder, its compact reference inputs or tests,
+   or on an explicit dispatch.
    A general pass does not validate or authorize a Claude Directory release.
    For stable bundles, use the existing release pipeline documented
    in `experiments/skills-mcp/RELEASE-PREPARATION.md`; its earlier RC observations

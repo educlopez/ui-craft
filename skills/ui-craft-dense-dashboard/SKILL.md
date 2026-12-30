@@ -50,7 +50,7 @@ All rules in `../ui-craft/SKILL.md` apply. This file overrides knob defaults and
   - warning `oklch(72% 0.13 75)`
   - danger `oklch(58% 0.15 25)`
   - info `oklch(62% 0.12 240)`
-- Never saturated hues — dashboards live on screens for 8 hours.
+- Prefer subdued hues for new color choices. Keep an established accent on intentional accent surfaces.
 - Status dots, badge text, chip text use semantic color; backgrounds stay neutral.
 
 **Spacing & layout**
@@ -101,7 +101,7 @@ Skip `inspiration.md` (landing-page focused), `sound.md`.
 
 - Serif fonts anywhere in chrome or data. Editorial is a different variant.
 - Proportional figures in numeric columns — always `tabular-nums`.
-- Saturated hues — reads as consumer app, not operator tool.
+- Adding saturated hues outside the established accent — it weakens the semantic palette.
 - Colored pills on every delta — plain text in semantic color.
 - Pie charts, donut charts, 3D charts. Ever.
 - Vertical bar chart for time-series — use area/line.
