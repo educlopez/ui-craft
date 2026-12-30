@@ -64,6 +64,12 @@ Tables get the rule the detector already enforced and the skill never taught: wr
 
 `route_task` also indexes tables by `overflow-x` and `sticky-header`, so asking about either reaches `dashboard.md`.
 
+## v1.0.22 (2026-12-30) — A leaner UI Craft skill and working /shape links
+
+- Installs a shorter core skill that scales discovery to the size of the task. All 25 commands remain available.
+- Fixes both relative links in the embedded `/shape` command for Codex, Cursor, and Gemini, so it can find the installed state-design and spec references.
+- Optional MCP installs pin `ui-craft-mcp@1.0.1`.
+
 ## v1.0.21 (2026-11-05) — Installed where each tool actually looks
 
 Three installs were landing in places their harness never reads. On Claude Code the MCP server went to `~/.claude/mcp/ui-craft.json`, a path Claude Code does not load, so the quality gates were never there; in a project, `.mcp.json` was written without its `mcpServers` wrapper and replaced whole, and uninstall deleted it. Cursor project skills went into `.cursor/rules`, where Cursor only reads `.mdc` rules. Gemini project skills went into `.gemini/<id>` instead of `.gemini/skills/<id>`.
