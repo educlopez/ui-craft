@@ -65,7 +65,8 @@ export const SUITES = Object.freeze([
   },
   {
     id: "claude-directory-package",
-    label: "Claude skills-only edition and archive regression tests",
+    label: "Claude skills-only edition and archive regression tests (opt-in)",
+    optIn: true,
     command: "python3",
     args: ["scripts/package_claude_directory_test.py"],
   },
@@ -294,6 +295,10 @@ export function runSuite(suite) {
   return true
 }
 
+export function selectVerificationSuites(selected = []) {
+  return SUITES.filter((suite) => selected.length ? selected.includes(suite.id) : !suite.optIn)
+}
+
 function main() {
   if (process.argv.includes("--list")) {
     for (const suite of SUITES) console.log(`${suite.id}\t${suite.label}`)
@@ -303,9 +308,7 @@ function main() {
   const selected = process.argv
     .filter((arg) => arg.startsWith("--suite="))
     .map((arg) => arg.slice("--suite=".length))
-  const suites = selected.length
-    ? SUITES.filter((suite) => selected.includes(suite.id))
-    : SUITES
+  const suites = selectVerificationSuites(selected)
 
   const unknown = selected.filter((id) => !SUITES.some((suite) => suite.id === id))
   if (unknown.length > 0) {

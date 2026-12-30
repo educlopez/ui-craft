@@ -16,7 +16,7 @@ Pre-committed editorial style: magazine, long-form, content-first. Typography ca
 - **MOTION_INTENSITY = 4** — reading-aware: fade on reveal, link hovers, no entrance stagger.
 - **VISUAL_DENSITY = 3** — wide reading column, generous vertical rhythm, 1 item per row for features.
 
-Do not re-ask these in Discovery. Confirm accent + serif/sans pairing only.
+Use these as defaults for this variant. Reuse the established accent and type pairing; ask only when the task actually requires choosing new ones.
 
 ## Style anchors
 
@@ -37,8 +37,8 @@ All rules in `../ui-craft/SKILL.md` apply. This file overrides knob defaults and
 
 **Typography (the whole point)**
 
-- Display: Playfair Display, Fraunces, Lora, or Source Serif 4 for headings and pull quotes.
-- Body: Alegreya, Source Sans 3, ITC Charter, or a humanist pairing. Do NOT use Inter as primary body — it reads as product UI, not editorial.
+- Default display when no pairing exists: Playfair Display, Fraunces, Lora, or Source Serif 4.
+- Default body when no pairing exists: Alegreya, Source Sans 3, ITC Charter, or another humanist pairing. Preserve the project’s established body family.
 - Max two families: one display + one body.
 - Headings: `text-wrap: balance`, `font-optical-sizing: auto`, tracking near 0 or slightly negative on large sizes.
 - Body: `text-wrap: pretty`, `line-height: 1.7`, `font-feature-settings: "liga", "kern"`.
@@ -88,7 +88,7 @@ Skip `dashboard.md`, `sound.md` unless relevant.
 
 ## Anti-patterns for THIS style
 
-- Inter, Geist, DM Sans as primary body. They signal product UI, not editorial.
+- Choosing a product-UI body face for a new editorial pairing; this does not override existing typography.
 - Three font families. Always one display + one body.
 - Pure `#fff` canvas. Warm it.
 - Tight `leading-tight` on body copy. Reading needs 1.6-1.8.

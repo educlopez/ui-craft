@@ -14,6 +14,7 @@ import {
   parseGoDirective,
   parseGoToolchainVersion,
   requiredGoVersionFromMod,
+  selectVerificationSuites,
   suitesNeedGo,
 } from "./verify.mjs"
 
@@ -40,6 +41,14 @@ test("canonical verify gate covers every distribution surface", () => {
   ]) {
     assert.ok(ids.has(required), `missing suite: ${required}`)
   }
+})
+
+test("default verification excludes only the independently validated Claude Directory edition", () => {
+  const packageSuite = SUITES.find((suite) => suite.id === "claude-directory-package")
+  assert.ok(packageSuite)
+  assert.deepEqual(selectVerificationSuites(), SUITES.filter((suite) => suite !== packageSuite))
+  assert.deepEqual(selectVerificationSuites(["claude-directory-package"]), [packageSuite])
+  assert.deepEqual(packageSuite.args, ["scripts/package_claude_directory_test.py"])
 })
 
 test("verify suite ids are unique and commands are explicit", () => {

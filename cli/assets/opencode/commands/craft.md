@@ -15,11 +15,11 @@ Before anything else: if `.ui-craft/spec.md` exists and contains a `## Surface: 
 
 ## Step 1 — Inputs
 
-Run Stack Detection + Discovery Step 1 (existing tokens, `.ui-craft/brief.md`).
+Use the full-surface path in the skill's Discovery. Read the matching spec and project constraints, inspect the existing components and visual contract, and load the matching recipe.
 
 Load `references/craft-intent.md`.
 
-Ask the recipe's Step 0 questions in ONE compact prompt, pre-filling anything `$ARGUMENTS` or the brief already answers. If the user declines, says "you decide", or has answered before in this session: apply the recipe defaults silently and say which were applied. Never ask twice; never block.
+Treat the recipe's Step 0 inputs as a checklist, not a questionnaire. Use answers from `$ARGUMENTS`, the spec, the brief and the existing UI. Apply reversible recipe defaults and state material assumptions. Ask once about missing decisions that change the product or build (such as unspecified sign-in providers or the primary action); do not invent them. Explicit delegation covers design choices, not unrequested integrations.
 
 Set **DESIGN_VARIANCE** from craft-intent defaults for this surface type unless the user or brief specifies otherwise.
 
@@ -53,7 +53,7 @@ Run the recipe's acceptance checklist against the built surface. Fix every unche
 
 Everything else it returns is measurement without a verdict, and should be read that way. Only two of its invariants are judged, and neither is geometric.
 
-**Record what was spent:** append the class you built to `## Fold classes used` in `.ui-craft/brief.md`, creating the section if it is missing. That list is what makes the next `/craft` in this project draw something else. Without it the draw has no memory and the project converges again.
+**Record what was spent:** if a design brief already exists, append the class you built to its `## Fold classes used` section so the next `/craft` can draw a different class. Otherwise record the class in the report; do not create a brief with only fold history.
 
 **Report to the user:**
 

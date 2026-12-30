@@ -1,6 +1,6 @@
 # Craft Intent — Read, Variance, Signature
 
-Load on every `/craft`, default Build mode, and when the user asks for a full surface without naming a command. This file is the **generative front door** — declare intent before writing code.
+Load on `/craft` and other full-surface builds, not for a scoped component change. Declare intent before writing code.
 
 ---
 
@@ -28,7 +28,13 @@ If the brief is ambiguous, ask **one** clarifying question — never a questionn
 
 ## 2. DESIGN_VARIANCE knob (1–10)
 
-Separate from **VISUAL_DENSITY** (how much fits) and **CRAFT_LEVEL** (how refined). Variance controls **layout risk and creative amplitude**.
+Separate from **VISUAL_DENSITY** (how much fits) and **CRAFT_LEVEL** (how refined). Variance controls **layout risk and creative amplitude**. An explicit setting, relevant spec, recipe or style variant beats the generic defaults. Translate plain-language direction into settings rather than asking users to choose numbers.
+
+| Optional control | Generic default | How commands use it |
+|---|---:|---|
+| CRAFT_LEVEL | 7 | At 8+, run the Polish Pass. At 4 or below, skip automatic polish; the explicit command defines how to confirm a pass. |
+| MOTION_INTENSITY | 5 | At 3 or below use only essential micro-motion. At 4–7 use restrained, purposeful motion. At 8+ consider expressive motion only when it serves the brief. The number never authorizes a new library or overrides reduced motion. |
+| VISUAL_DENSITY | 5 | At 3 or below favor whitespace; at 8+ use data-dense rhythm when the surface calls for it. |
 
 | Variance | Product surfaces | Marketing surfaces |
 |----------|------------------|-------------------|

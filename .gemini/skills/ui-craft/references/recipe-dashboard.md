@@ -8,7 +8,7 @@ An outcome recipe is a build contract, not a rule list: follow it top to bottom 
 
 ## Step 0 — Three inputs (defaults if unanswered)
 
-Ask once, in one compact prompt. If the user declines or says "you decide", apply the defaults — never block.
+Use the brief and current product before asking. Ask once about the primary user's decision if it cannot be inferred and would change the composition. Apply the visual defaults without an intake form.
 
 | Input | Options | Default |
 |---|---|---|
@@ -110,7 +110,9 @@ Token spine first, states before polish. Skipping ahead is how slop happens.
 
 ## Acceptance bar — "would a designer retouch this?"
 
-Ship only when every box checks. One unchecked = not done, no exceptions:
+Check the brief before visual polish. Explicit requirements override recipe defaults.
+
+- [ ] If a data source is provided, compare exact metric values, row IDs and statuses; never replace them with sample data. Without a source, label any fixtures and note that live data was not verified. If filters are in scope, find them by accessible name, check the visible rows for the requested options, then reset and confirm the original rows return.
 
 - [ ] Squint test: eye lands on exactly ONE thing first (the hero)
 - [ ] One accent color, ≤5 placements in the viewport; everything else neutral

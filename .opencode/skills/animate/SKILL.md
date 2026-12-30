@@ -13,7 +13,7 @@ Add or fix animations in `$ARGUMENTS`. Load the `ui-craft` skill.
 
 **Step 2 — Pick the library**:
 
-- If user opted into a stack during Discovery → read `references/stack.md`. Use the matching section (Motion, GSAP, or Three.js). Never mix libraries on the same property.
+- Reuse the stack the user chose, the project already uses, or the target animation already implements. Consult `references/stack.md` for Motion, GSAP, or Three.js; for other stacks, follow the project’s conventions. Never mix libraries on the same property or add a dependency without asking.
 - Otherwise → CSS transitions / `@keyframes` / `animation-timeline: view()` only.
 
 **Step 3 — Apply motion budget**:

@@ -14,12 +14,12 @@ Pre-committed minimal style: editorial clean, Linear / Notion / Vercel. Whitespa
 - **MOTION_INTENSITY = 3** — hover + modal enter/exit only. No scroll reveals, no page transitions, no stagger.
 - **VISUAL_DENSITY = 2** — whitespace-heavy, 1-2 items per row, generous gutters.
 
-Do not re-ask these in Discovery. Skip straight to accent + font confirmation if ambiguous.
+Use these as defaults for this variant. Reuse existing accent and font decisions; ask only when the task actually requires choosing new ones.
 
 ## Style anchors
 
 - Black or near-black type on white or near-white canvas. Monochrome + ONE accent.
-- Inter / Geist for body — never a display font.
+- Default body type when none exists: Inter or Geist.
 - Section padding 120-200px vertical, 40-80px gutters.
 - Hairline borders `1px solid oklch(92% 0.005 250)` in place of shadows.
 - Typography is the hierarchy. No decorative gradients, patterns, or glass.
@@ -35,11 +35,11 @@ All rules in `../ui-craft/SKILL.md` apply. This file overrides knob defaults and
 
 **Typography**
 
-- Body: Inter or Geist, 400 weight. UI emphasis: 500. Never 600/700 in body copy.
+- Body: use the established family or the variant default at 400. UI emphasis: 500. Never 600/700 in body copy.
 - `system-ui, -apple-system` as fallback stack.
 - Headings: `tracking-tight` / `-0.02em` above 24px, 500 or 600 max.
 - `text-wrap: balance` on headings, `text-wrap: pretty` on paragraphs.
-- No display serifs. No geometric display sans. No mixing two sans families.
+- For a new type system, skip display serifs, geometric display sans, and mixed sans families.
 
 **Color**
 
@@ -87,7 +87,7 @@ Skip `dashboard.md`, `stack.md`, `sound.md` unless explicitly relevant.
 ## Anti-patterns for THIS style
 
 - Multiple accent colors. One accent, period.
-- Display serifs, geometric display sans, or mixing two sans families.
+- Introducing display serifs, geometric display sans, or a second sans family into a new type system.
 - Decorative gradients, mesh backgrounds, noise overlays, glass panels.
 - Scroll-triggered reveals, stagger, page transitions — even "subtle" ones.
 - Uniform 3-column icon-heading-text feature grids.
