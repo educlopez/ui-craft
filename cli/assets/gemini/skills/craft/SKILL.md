@@ -57,7 +57,7 @@ Run the recipe's acceptance checklist against the built surface. Fix every unche
 
 Everything else it returns is measurement without a verdict, and should be read that way. Only two of its invariants are judged, and neither is geometric.
 
-**Record what was spent:** append the class you built to `## Fold classes used` in `.ui-craft/brief.md`, creating the section if it is missing. That list is what makes the next `/craft` in this project draw something else. Without it the draw has no memory and the project converges again.
+**Record what was spent:** if a design brief already exists, append the class you built to its `## Fold classes used` section so the next `/craft` can draw a different class. Otherwise record the class in the report; do not create a brief with only fold history.
 
 **Report to the user:**
 

@@ -100,7 +100,7 @@ Order, each answering ONE question; spacing 80-160px between majors, varied:
 
 ## Acceptance bar — publishable without retouching?
 
-- [ ] Preserve required headline, CTA and confirmation text. Follow the CTA to its target. If the brief requires an Email field, use `<label for="email">Email</label>` with a matching `<input id="email" type="email">`; a placeholder is not a label. For a demo that must not navigate, handle the form's `submit` event, call `preventDefault()`, and reveal the exact requested confirmation inline only after valid submission. For that no-navigation demo form, check on desktop and mobile that the field is reachable by its label, valid submission reveals the confirmation, and the URL stays the same.
+- [ ] Preserve required headline, CTA and confirmation text. Follow the CTA to its target. If the brief requires an Email field, use `<label for="email">Email</label>` with a matching `<input id="email" type="email">`, using a unique ID per field when more than one exists; a placeholder is not a label. For a demo that must not navigate, handle the form's `submit` event, call `preventDefault()`, and reveal the exact requested confirmation inline only after valid submission. For that no-navigation demo form, check on desktop and mobile that the field is reachable by its label, valid submission reveals the confirmation, and the URL stays the same.
 - [ ] Squint test on the hero: H1 → primary CTA, in that order; nothing competes
 - [ ] One conversion action; every section advances it
 - [ ] Product/visual cropped at fold or edge (scroll tease); no visual floating in dead air
