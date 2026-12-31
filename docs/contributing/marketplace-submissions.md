@@ -84,7 +84,8 @@ without operating a hosted MCP. This is not a promise that OpenAI will approve
 it or later permit adding MCP to the same listing. The complete local edition
 and the local-MCP support case remain separate and unchanged.
 
-- `nr package:openai:skills` generates `dist/ui-craft-openai-skills-1.2.0.zip`.
+- `nr package:openai:skills` generates `dist/ui-craft-openai-skills-<version>.zip`
+  and prints the exact archive path.
   The existing OpenAI identity `ui-craft` is retained; no second listing is
   created by the builder. Uploads and review submission require authorization.
 - The build reuses the reviewed instruction-only transformation in
