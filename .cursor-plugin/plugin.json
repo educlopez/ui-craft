@@ -1,7 +1,7 @@
 {
   "name": "ui-craft",
   "displayName": "UI Craft",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Design engineering skill + system for AI coding agents: anti-slop UI, outcome recipes, spec-driven design, design-review + a11y agents, MCP quality gates, and a pre-write detector hook.",
   "author": {
     "name": "Eduardo Calvo"
