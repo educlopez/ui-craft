@@ -27,7 +27,7 @@ class OpenAISkillsTests(unittest.TestCase):
         files = self.module.entries()
         m = json.loads(files['plugin.json'])
         self.assertEqual(m['name'], 'ui-craft')
-        self.assertEqual(m['version'], '1.2.0')
+        self.assertEqual(m['version'], '1.2.1')
         self.assertNotIn('mcpServers', m)
         self.assertNotIn('requires_local_executor', m['extensions']['com.openai'])
         self.assertEqual(len([p for p in files if p.endswith('/SKILL.md')]), 29)
