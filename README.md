@@ -726,7 +726,7 @@ The `ui-craft-mcp` package exposes eight deterministic tools over the [Model Con
 | `check_anti_slop` | 43-rule anti-slop scanner via `scan()` from `ui-craft-detect` — in-process, no subprocess |
 | `tokens_lint` | Off-system token detector: raw hex colors, non-scale radius/spacing px, magic z-index |
 | `acceptance_bar` | Acceptance checklist for a UI surface (`dashboard`, `landing`, `auth`, `generic`) — data only, no scoring |
-| `ux_coverage` | Checks UI code for missing UX states and affordances, such as loading, empty, error, and keyboard behavior |
+| `ux_coverage` | Returns the expected parts, states, and accessibility requirements for 12 screen archetypes; no scoring |
 | `score_ui` | Composite UICraftScore (0-100 + grade + per-dim subscores) via `evals/quality/score.mjs` — all three dimensions in one call |
 | `fold_candidates` | Draws landing-fold composition classes, preferring ones the project has not spent |
 | `check_fold` | Renders a URL and reports what its fold actually is — screenshot, class, drift, invariants |
