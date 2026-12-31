@@ -1,6 +1,6 @@
 {
   "name": "ui-craft",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "29 UI design skills and local MCP tools for layout, typography, accessibility, motion, and anti-slop review.",
   "mcpServers": {
     "ui-craft": {
