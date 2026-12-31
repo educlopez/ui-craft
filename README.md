@@ -716,7 +716,7 @@ It is **judged, not deterministic** — computed by the host agent from the rubr
 
 [![npm version](https://img.shields.io/npm/v/ui-craft-mcp?style=flat-square&label=ui-craft-mcp)](https://www.npmjs.com/package/ui-craft-mcp)
 
-The `ui-craft-mcp` package exposes seven deterministic tools over the [Model Context Protocol](https://modelcontextprotocol.io/) (stdio transport). Works with Claude Desktop, Grok Build, and any MCP-compatible client.
+The `ui-craft-mcp` package exposes eight deterministic tools over the [Model Context Protocol](https://modelcontextprotocol.io/) (stdio transport). Works with Claude Desktop, Grok Build, and any MCP-compatible client.
 
 **Boundary:** the MCP server is the **checks layer** — deterministic, rule-based, identical output for identical input. The `SKILL.md` is the **taste layer** — judgment, aesthetics, architectural decisions. These never overlap.
 
@@ -726,6 +726,7 @@ The `ui-craft-mcp` package exposes seven deterministic tools over the [Model Con
 | `check_anti_slop` | 43-rule anti-slop scanner via `scan()` from `ui-craft-detect` — in-process, no subprocess |
 | `tokens_lint` | Off-system token detector: raw hex colors, non-scale radius/spacing px, magic z-index |
 | `acceptance_bar` | Acceptance checklist for a UI surface (`dashboard`, `landing`, `auth`, `generic`) — data only, no scoring |
+| `ux_coverage` | Checks UI code for missing UX states and affordances, such as loading, empty, error, and keyboard behavior |
 | `score_ui` | Composite UICraftScore (0-100 + grade + per-dim subscores) via `evals/quality/score.mjs` — all three dimensions in one call |
 | `fold_candidates` | Draws landing-fold composition classes, preferring ones the project has not spent |
 | `check_fold` | Renders a URL and reports what its fold actually is — screenshot, class, drift, invariants |
